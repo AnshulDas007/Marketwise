@@ -15,3 +15,7 @@ Report the number and recency of relevant postings and the leading employers. Re
 ## Constraints
 
 Use real postings and build the analysis from them. Support vague answers, sparse results, timeouts, rate limits and malformed model output. Keep credentials and the assessment document out of version control. API spend requires approval. An optional web interface, hosted deployment and other stretch features follow verified core behavior.
+
+## Verification status
+
+The offline graph suite covers both routes, same-thread resume, sparse results, deduplication, a quota error, batches above 200 records and incomparable pay. Live service integration, real sample briefs and the demo remain open.
