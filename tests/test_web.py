@@ -24,6 +24,15 @@ class WebTests(unittest.TestCase):
                 form["run_id"] = session.get("run", "")
         return self.client.post(path, data={"csrf": self.csrf, **form}, follow_redirects=True)
 
+    def test_home_opens_at_the_market_dropdown(self):
+        page = self.client.get("/")
+        self.assertIn(b'<select id="market"', page.data)
+        self.assertIn(b'<label for="market">Role and city</label>', page.data)
+        for city in [b"Austin", b"Houston", b"Dallas"]:
+            self.assertIn(city, page.data)
+        self.assertEqual(self.client.get("/brief.json").status_code, 404)
+        self.assertIn(b"Download Markdown", self.post("/resume", version="1", answer0=ANSWER).data)
+
     def test_clear_and_downloads(self):
         page = self.post("/start", scenario="clear")
         self.assertIn(b"Download Markdown", page.data)
@@ -111,4 +120,4 @@ class WebTests(unittest.TestCase):
         self.assertFalse(self.client.get("/health").json["hosted_model_configured"])
         self.assertEqual(self.post("/start", scenario="live", request="Analyst").status_code, 400)
         self.assertEqual(self.client.post("/start", data={"scenario": "clear"}).status_code, 403)
-        self.assertEqual(self.post("/resume", version="1", answer0=ANSWER).status_code, 409)
+        self.assertEqual(self.post("/resume", version="1", answer0=ANSWER, run_id="expired").status_code, 409)
