@@ -1,0 +1,9 @@
+# Marketwise · Talent Market Scout
+
+**Architecture.** A hiring request enters a typed LangGraph state. The intake model extracts the role, market and equivalent titles. A conditional edge sends a clear request directly to search. The model selects arguments for a bound Adzuna tool, and Python checks them against the plan before issuing the request. A second conditional edge widens the search window from 14 to 30 to 90 days if fewer than 25 relevant ads survive review. The graph records the actual query and counts at each attempt.
+
+**Human in the loop.** An ambiguous request interrupts the graph with up to three targeted questions. An in-memory checkpointer retains state under a unique thread ID. The caller passes the answers through `Command(resume=...)` on that thread. The graph keeps both sides of the exchange and re-evaluates the request. Two unresolved clarification rounds end the run before it spends jobs API quota.
+
+**Evidence and failure modes.** The model reviews bounded batches of unique posting IDs and extracts skills. Python checks the returned IDs, filters skill mentions against the supplied text, merges common aliases and calculates pay quartiles and counts. JSON and Markdown share one Pydantic record. Confidence describes supporting sample size: low below 10, medium from 10 and high from 30. Even a large sample can be biased. Adzuna snippets can omit skills, and aliases cover only a few common spellings. Predicted salaries and hourly mentions are excluded from annual pay comparisons. A quota error ends retrieval with a warning. Market coverage and candidate supply are unknown, so the hiring outlook is a provisional demand-side judgment.
+
+**What's next.** Validate role relevance, skill extraction and response latency on real hosted-model and Adzuna runs. Publish one clear request and one ambiguity-and-resume example with the actual outputs. Add persistent checkpoints if users need to resume after restarting the process.
