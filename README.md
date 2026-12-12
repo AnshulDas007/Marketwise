@@ -14,7 +14,7 @@ python3 -m venv .venv
 .venv/bin/python -m marketwise.web
 ```
 
-Open [Marketwise](http://127.0.0.1:8765/). The London request opens a data analyst brief straight away. The Texas request waits for you to pick a specialty and city. Austin, Houston and Dallas each have their own saved search. Choose Resume research to see the results, then download the brief as Markdown or JSON.
+Open [Marketwise](http://127.0.0.1:8765/). The home page opens the Texas request at its clarification step. Pick a specialty and city from the Role and city dropdown. The London sample in the sidebar opens a data analyst brief straight away. Austin, Houston and Dallas each have their own saved search. Choose Resume research to see the results, then download the brief as Markdown or JSON.
 
 Where the numbers come from
 ---------------------------
