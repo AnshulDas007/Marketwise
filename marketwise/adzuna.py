@@ -1,4 +1,3 @@
-"""A bounded, read-only job-search tool. Credentials stay outside graph state."""
 import os
 from typing import Literal
 
@@ -21,12 +20,19 @@ class Search(BaseModel):
 def jobs_tool(client: httpx.Client):
     @tool(args_schema=Search)
     def search_jobs(title: str, location: str, country: Country, days: int, pages: int = 1) -> dict:
-        """Fetch recent Adzuna listings for a single title, market and time window."""
+        """Search Adzuna for a job title in one location within the last N days."""
         app_id, key = os.getenv("ADZUNA_APP_ID"), os.getenv("ADZUNA_APP_KEY")
         if not app_id or not key:
             return {"error": "Missing Adzuna credentials.", "jobs": []}
-        params = {"app_id": app_id, "app_key": key, "what": title, "where": location,
-                  "max_days_old": days, "results_per_page": 50, "sort_by": "date"}
+        params = {
+            "app_id": app_id,
+            "app_key": key,
+            "what": title,
+            "where": location,
+            "max_days_old": days,
+            "results_per_page": 50,
+            "sort_by": "date",
+        }
         rows = []
         error = None
         for page in range(1, pages + 1):
@@ -51,11 +57,19 @@ def jobs_tool(client: httpx.Client):
             if not isinstance(row, dict) or not row.get("id") or not row.get("title"):
                 continue
             company = row.get("company")
-            jobs.append({"id": str(row["id"]), "title": str(row["title"])[:240],
-                         "company": company.get("display_name") if isinstance(company, dict) else None,
-                         "text": str(row.get("description") or "")[:1200],
-                         "created": row.get("created"), "min": row.get("salary_min"),
-                         "max": row.get("salary_max"), "predicted": row.get("salary_is_predicted"),
-                         "url": row.get("redirect_url")})
+            jobs.append(
+                {
+                    "id": str(row["id"]),
+                    "title": str(row["title"])[:240],
+                    "company": company.get("display_name") if isinstance(company, dict) else None,
+                    "text": str(row.get("description") or "")[:1200],
+                    "created": row.get("created"),
+                    "min": row.get("salary_min"),
+                    "max": row.get("salary_max"),
+                    "predicted": row.get("salary_is_predicted"),
+                    "url": row.get("redirect_url"),
+                }
+            )
         return {"jobs": jobs, "error": error}
+
     return search_jobs
