@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketwise · Talent market scout</title><link rel="stylesheet" href="{{ url_for('static',filename='workspace.css') }}">
+</head>
+<body><a class="skip" href="#workspace">Skip to workspace</a>
+<header>
+<div class="wrap nav"><a class="brand" href="/">Marketwise<span>.</span></a><a href="https://github.com/AnshulDas007/Marketwise/blob/main/WRITEUP.md">Technical write-up ↗</a>
+</div>
+</header>
+<main id="workspace" class="wrap">
+<section class="intro">
+<p class="label">Talent market scout</p>
+<h1>Hiring research desk</h1>
+<p>Explore demand, pay and skills for a role. Follow a hiring request from intake to its evidence brief.</p>
+</section>
+{% if error %}<p role="alert" class="alert">{{ error }}</p>{% endif %}
+
+<div class="grid">
+<aside>
+<h2>Start a request</h2>
+{% if live %}<form method="post" action="/start"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="scenario" value="live">
+<label for="req">Hiring request</label>
+<textarea id="req" name="request" required maxlength="2000">
+</textarea>
+<button>Run live search</button>
+</form>{% endif %}
+
+<p class="small">Guided examples use saved Adzuna data and scripted decisions. {% if not live %}Live AI is disconnected.{% endif %}
+</p>
+{% for slug,title in requests.items() %}<form method="post" action="/start"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<button class="example" name="scenario" value="{{ slug }}"><small>{{ 'Clear request' if slug == 'clear' else 'Needs clarification' }}</small><strong>{{ title }} <span aria-hidden="true">→</span></strong>
+</button>
+</form>{% endfor %}
+</aside>
+<section class="panel" aria-live="polite">
+{% if questions %}<p class="label">Awaiting your input</p>
+<h2>Clarify the request</h2>
+<p class="request">“{{ state.request }}”</p>
+<form method="post" action="/resume"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="run_id" value="{{ session.run }}"><input type="hidden" name="version" value="{{ run.version }}">
+{% for q in questions %}<label for="a{{loop.index0}}">{{q}}</label>{% if run.slug == 'ambiguous' %}<select id="a{{loop.index0}}" name="answer{{loop.index0}}" required><option value="">Choose an example answer</option><option>{{answer}}</option><option>Still unsure</option>
+</select>{% else %}<input id="a{{loop.index0}}" name="answer{{loop.index0}}" maxlength="1000" required>{% endif %}
+{% endfor %}
+<button>Resume research →</button>
+</form>
+<p class="small">The graph saved this request before searching. Your answer resumes the same run.</p>
+{% elif brief %}<p class="label">Market brief · {{ 'Live' if run.slug == 'live' else 'Guided example' }}</p>
+<h2>{{brief.recommended_title}}</h2>
+<p>{{brief.summary}}</p>
+<div class="metrics">
+<div><small>Postings analysed</small><strong>{{brief.run_notes.postings_analysed}}</strong>
+</div>
+<div><small>Annual salary band</small><strong>{{brief.salary_band}}</strong>
+</div>
+</div>
+<h3>Hiring outlook</h3>
+<p><b>{{brief.hiring_outlook}}.</b> {{brief.outlook_reason}}</p>
+{% if brief.priority_skills %}<h3>Skills to lead with</h3>
+<p>{{brief.priority_skills|join(' · ')}}</p>{% endif %}
+
+{% for w in brief.run_notes.warnings %}<p class="alert">{{w}}</p>{% endfor %}
+<details>
+<summary>Evidence and confidence</summary>
+<ul>{% for i in brief.insights %}<li>{{i.finding}} <small>{{i.confidence}} confidence · {{i.support}} postings</small></li>{% endfor %}
+</ul>
+</details>
+<details>
+<summary>Questions, answers and search history</summary>
+<p>{{brief.run_notes.request}}</p>{% for round in brief.run_notes.clarifications %}{% for q in round.questions %}<p><b>{{q}}</b><br>{{round.answers[loop.index0]}}</p>{% endfor %}
+{% else %}<p>No clarification needed.</p>{% endfor %}
+{% for s in brief.run_notes.searches %}<p>{{s.title}} · {{s.location}} · {{s.days}} days · {{s.returned}} returned</p>{% endfor %}
+</details>
+<div class="actions"><a href="/brief.md">Download Markdown ↓</a><a href="/brief.json">Download JSON ↓</a>
+</div><small>Vacancies and pay from <a href="https://www.adzuna.co.uk/">The Adzuna API</a>.</small>
+{% elif run %}<p class="label">Run stopped</p>
+<h2>Research paused</h2>{% for w in state.warnings %}<p>{{w}}</p>{% endfor %}
+<p>Choose a request to start again.</p>
+{% else %}<p class="label">Research workflow</p>
+<h2>From request to brief</h2>
+<ol class="steps"><li><strong>Define the search</strong>
+<p>Start with a role and location.</p></li><li><strong>Resolve ambiguity</strong>
+<p>Answer the agent’s questions when the hiring request needs detail.</p></li><li><strong>Read the evidence</strong>
+<p>Inspect findings, salary coverage and the postings behind each insight.</p></li>
+</ol>{% endif %}
+
+</section>
+</div>
+</main>
+</body>
+</html>
