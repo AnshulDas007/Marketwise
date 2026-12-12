@@ -32,7 +32,7 @@
           <button>Run live search</button>
         </form>
         {% endif %}
-        <h2>Sample requests</h2>
+        <h2>Offline test mode</h2>
         <p class="small">These examples use saved Adzuna postings and scripted decisions.</p>
         {% for slug, title in requests.items() %}
         <form method="post" action="/start">
@@ -46,6 +46,7 @@
       </aside>
       <section class="panel">
         {% if questions %}
+        {% if run.slug != "live" %}<p class="small">Offline test mode</p>{% endif %}
         <h2>Clarify the request</h2>
         <p class="request">“{{ state.request }}”</p>
         <form method="post" action="/resume">
@@ -69,6 +70,7 @@
           <button>Resume research</button>
         </form>
         {% elif brief %}
+        {% if run.slug != "live" %}<p class="small">Offline test mode</p>{% endif %}
         <h2>{{ brief.recommended_title }}</h2>
         <p>{{ brief.summary }}</p>
         <div class="metrics">
@@ -111,8 +113,11 @@
         {% for warning in state.warnings %}<p>{{ warning }}</p>{% endfor %}
         <p>Choose a request to try again.</p>
         {% else %}
-        <h2>Choose a hiring request</h2>
-        <p>London opens a data analyst brief. Texas asks you to narrow down the role and city first.</p>
+        {% if live %}
+        <h2>Start a live brief</h2><p>Enter the role and location to search current postings.</p>
+        {% else %}
+        <h2>Live research is unavailable</h2><p>No hosted model is connected. Select an offline test to explore a saved search.</p>
+        {% endif %}
         {% endif %}
       </section>
     </div>
