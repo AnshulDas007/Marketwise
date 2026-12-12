@@ -13,45 +13,87 @@ from marketwise.report import Brief, midpoint
 
 def mock_provider(ambiguous=False):
     model, intake, reviewer, caller = Mock(), Mock(), Mock(), Mock()
-    details = Intake(title="Data analyst", location="London", country="gb", variants=[], questions=[])
+    details = Intake(
+        title="Data analyst", location="London", country="gb", variants=[], questions=[]
+    )
     intake.with_retry.return_value = intake
     reviewer.with_retry.return_value = reviewer
-    intake.invoke.side_effect = ([details.model_copy(update={"questions": ["Which role?"]}), details]
-                                 if ambiguous else [details])
+    intake.invoke.side_effect = (
+        [details.model_copy(update={"questions": ["Which role?"]}), details]
+        if ambiguous
+        else [details]
+    )
+
     def review(messages):
         rows = json.loads(messages[-1][1])[-1]
-        return Review(matches=[Match(id=r["id"], skills=["Postgres", "PostgreSQL", "imagined"]) for r in rows])
+        return Review(
+            matches=[Match(id=r["id"], skills=["Postgres", "PostgreSQL", "imagined"]) for r in rows]
+        )
+
     reviewer.invoke.side_effect = review
+
     def choose(messages):
         plan = json.loads(messages[-1][1])
-        return AIMessage(content="", tool_calls=[{"name": "search_jobs", "id": "test-call",
-            "args": {"title": plan["allowed_titles"][0], "location": plan["location"],
-                     "country": plan["country"], "days": plan["days"], "pages": plan["pages"]}}])
+        return AIMessage(
+            content="",
+            tool_calls=[
+                {
+                    "name": "search_jobs",
+                    "id": "test-call",
+                    "args": {
+                        "title": plan["allowed_titles"][0],
+                        "location": plan["location"],
+                        "country": plan["country"],
+                        "days": plan["days"],
+                        "pages": plan["pages"],
+                    },
+                }
+            ],
+        )
+
     caller.invoke.side_effect = choose
     model.bind_tools.return_value = caller
-    model.with_structured_output.side_effect = lambda schema: intake if schema is Intake else reviewer
+    model.with_structured_output.side_effect = lambda schema: (
+        intake if schema is Intake else reviewer
+    )
     return model, reviewer
 
 
 def advert(i):
-    return {"id": str(i), "title": "Data analyst", "company": {"display_name": "Example"},
-            "description": "Know Postgres and PostgreSQL", "salary_min": 30000, "salary_max": 40000,
-            "salary_is_predicted": 0, "redirect_url": None, "created": "2025-01-04T00:00:00Z"}
+    return {
+        "id": str(i),
+        "title": "Data analyst",
+        "company": {"display_name": "Example"},
+        "description": "Know Postgres and PostgreSQL",
+        "salary_min": 30000,
+        "salary_max": 40000,
+        "salary_is_predicted": 0,
+        "redirect_url": None,
+        "created": "2025-01-04T00:00:00Z",
+    }
 
 
 @patch.dict("os.environ", {"ADZUNA_APP_ID": "test", "ADZUNA_APP_KEY": "test"})
 class WorkflowTests(unittest.TestCase):
     def execute(self, rows, ambiguous=False, status=200, target=25):
         responses = []
+
         def handler(request):
             responses.append(request)
             page = int(request.url.path.rsplit("/", 1)[1])
-            return httpx.Response(status, json={"results": rows[(page-1)*50:page*50]})
+            return httpx.Response(status, json={"results": rows[(page - 1) * 50 : page * 50]})
+
         model, reviewer = mock_provider(ambiguous)
         with httpx.Client(transport=httpx.MockTransport(handler)) as client:
             graph = build_graph(model, jobs_tool(client))
             config = {"configurable": {"thread_id": "sample"}}
-            state = graph.invoke({"request": "Engineer" if ambiguous else "Data analyst in London", "target": target}, config)
+            state = graph.invoke(
+                {
+                    "request": "Engineer" if ambiguous else "Data analyst in London",
+                    "target": target,
+                },
+                config,
+            )
             if ambiguous:
                 self.assertEqual(state["__interrupt__"][0].value, ["Which role?"])
                 self.assertFalse(responses)
@@ -69,7 +111,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_pause_and_sparse_search(self):
         brief, calls, _ = self.execute([advert(1), advert(1)], ambiguous=True)
-        self.assertEqual([c.url.params["max_days_old"] for c in calls], ["14","30","90"])
+        self.assertEqual([c.url.params["max_days_old"] for c in calls], ["14", "30", "90"])
         self.assertEqual(len(brief.evidence), 1)
         self.assertTrue(brief.run_notes["warnings"])
         self.assertIn("Which role?", brief.markdown())
@@ -82,6 +124,11 @@ class WorkflowTests(unittest.TestCase):
 
     def test_exclude_incomparable_salary(self):
         row = {"predicted": "0", "title": "Role", "text": "Pay per hour", "min": 20, "max": 25}
-        for changes in [{}, {"text":"", "predicted":1}, {"text":"", "min":None},
-                        {"text":"", "min":100}, {"text":"", "max":"nan"}]:
+        for changes in [
+            {},
+            {"text": "", "predicted": 1},
+            {"text": "", "min": None},
+            {"text": "", "min": 100},
+            {"text": "", "max": "nan"},
+        ]:
             self.assertIsNone(midpoint({**row, **changes}))
