@@ -24,3 +24,9 @@ Use the model for language tasks such as resolving ambiguous titles and identify
 ## Current status
 
 This design describes the implementation target. Live model selection and provider-backed sample runs are pending.
+
+## Implemented components
+
+The graph runs as a library. Intake and clarification are separate nodes so resuming a checkpoint avoids repeating a model call. The fetch node validates the selected tool arguments, pages through the bounded job search and reviews fresh IDs before routing. The reporting node computes statistics from the retained records. Each invocation uses an in-memory checkpointer. The interactive runner exports both formats under a unique run directory.
+
+Offline tests exercise both routing decisions, a 205-posting retrieval over five pages, pay exclusions and a quota failure. A configured hosted model and live Adzuna data are required for end-to-end validation.
