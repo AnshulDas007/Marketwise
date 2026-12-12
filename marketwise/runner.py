@@ -1,4 +1,3 @@
-"""Interactive entry point for a configured hosted LangChain chat model."""
 import json
 from pathlib import Path
 from uuid import uuid4
@@ -14,7 +13,7 @@ from .report import Brief
 
 
 def run(model: BaseChatModel, request: str, output: Path = Path("runs"), target: int = 25) -> Path:
-    """Run one request, pausing for human input and writing both final formats."""
+    """Print clarification questions and save the completed brief under output/<thread ID>."""
     if not 1 <= target <= 250:
         raise ValueError("Choose a target from 1 to 250 postings.")
     load_dotenv()
