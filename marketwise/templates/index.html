@@ -54,16 +54,13 @@
           <input type="hidden" name="version" value="{{ run.version }}">
           {% for question in questions %}
             {% if run.slug == 'ambiguous' %}
-            <fieldset>
-              <legend>{{ question }}</legend>
-              <p class="small">Choose a saved market to continue.</p>
+            <label for="market">Role and city</label>
+            <select id="market" name="answer0" required>
+              <option value="" disabled selected>Select a role and city</option>
               {% for answer, market in markets.items() %}
-              <label class="choice">
-                <input type="radio" name="answer0" value="{{ answer }}" required>
-                <span>{{ market[0] }} <small>{{ market[1] }}, Texas</small></span>
-              </label>
+              <option value="{{ answer }}">{{ market[0] }} — {{ market[1] }}, Texas</option>
               {% endfor %}
-            </fieldset>
+            </select>
             {% else %}
             <label for="a{{ loop.index0 }}">{{ question }}</label>
             <input id="a{{ loop.index0 }}" name="answer{{ loop.index0 }}" maxlength="1000" required>
