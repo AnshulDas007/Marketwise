@@ -40,3 +40,15 @@ Saved and live runs
 The examples pair scripted decisions with captured listings. A Texas answer selects both a query and a title filter for that market. Recency uses the observation date stored with the data. The web app also accepts a hosted chat model and live Adzuna tool. That combination still needs a full live test.
 
 In-memory checkpoints keep local setup simple. Restarting the server loses unfinished runs. A shared deployment would need durable checkpoints or a single worker that retains each session.
+
+Code walkthrough for the interview
+----------------------------------
+
+1. Start in `marketwise/graph.py` at `State`. Follow `request`, `history`, `accepted` and `searches` through one run. Only node updates become checkpointed state.
+2. `intake` requests an `Intake` object from the supplied model. `after_intake` chooses `clarify`, `fetch` or the end of the run. A clear role and location are sufficient.
+3. `clarify` calls `interrupt(questions)`. In `marketwise/web.py`, `resume` checks the question version and run ID, then sends `Command(resume=answers)`. Follow that value back into the interrupted node. The next intake sees the question and its answer.
+4. `fetch` invokes the model with the Adzuna tool bound to it. Python validates the tool name and arguments before dispatch. A successful cached page costs no new Adzuna request. The review model sees fresh posting IDs in batches, and Python checks its skill mentions and normalises aliases such as Postgres.
+5. `after_search` checks the number of accepted IDs, the search window and any stop signal. A sparse sample can widen twice. A provider error ends retrieval with a warning.
+6. `write_brief` runs the exact calculations in `marketwise/report.py`. On the model path it requests `with_structured_output(Brief)`, checks the result against those facts, and attaches the original posting IDs, links and question history. A malformed or inconsistent brief gets one retry. Inspect the terminal warning if the second attempt fails.
+
+Offline test mode supplies its own scripted decisions and uses the calculated report directly. The hosted path has been tested with model doubles. A real service run is still outstanding.
