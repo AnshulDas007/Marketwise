@@ -22,3 +22,8 @@ What comes next
 ---------------
 
 The guided runs use real job data and scripted decisions. The next check is to run the same requests with a hosted model, compare its selections with a manual review, and measure latency and token use. Persistent checkpoints would let someone close the app and finish a brief the next day.
+
+Verification status
+-------------------
+
+The model path requests the final brief through a Pydantic output schema and checks the findings against Python’s counts and pay calculations. If the output changes those figures, the writer retries once. The Adzuna tool caches successful pages on disk for a day so debugging can reuse listings. These checks have been exercised with test doubles. The Bangalore and Texas hosted-model runs remain outstanding. The published recordings are offline tests.
