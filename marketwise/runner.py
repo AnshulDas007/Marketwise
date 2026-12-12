@@ -31,6 +31,8 @@ def run(model: BaseChatModel, request: str, output: Path = Path("runs"), target:
     brief = Brief.model_validate(state["brief"])
     directory = output / thread_id
     directory.mkdir(parents=True)
-    (directory / "brief.json").write_text(json.dumps(brief.model_dump(), indent=2) + "\n")
-    (directory / "brief.md").write_text(brief.markdown())
+    (directory / "brief.json").write_text(
+        json.dumps(brief.model_dump(), indent=2) + "\n", encoding="utf-8"
+    )
+    (directory / "brief.md").write_text(brief.markdown(), encoding="utf-8")
     return directory
