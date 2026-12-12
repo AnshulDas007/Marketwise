@@ -4,6 +4,7 @@ from unittest.mock import Mock, patch
 
 import httpx
 from langchain_core.messages import AIMessage
+from langchain_core.runnables import RunnableLambda
 from langgraph.types import Command
 
 from marketwise.adzuna import jobs_tool
@@ -16,8 +17,6 @@ def mock_provider(ambiguous=False):
     details = Intake(
         title="Data analyst", location="London", country="gb", variants=[], questions=[]
     )
-    intake.with_retry.return_value = intake
-    reviewer.with_retry.return_value = reviewer
     intake.invoke.side_effect = (
         [details.model_copy(update={"questions": ["Which role?"]}), details]
         if ambiguous
@@ -53,9 +52,25 @@ def mock_provider(ambiguous=False):
 
     caller.invoke.side_effect = choose
     model.bind_tools.return_value = caller
-    model.with_structured_output.side_effect = lambda schema: (
-        intake if schema is Intake else reviewer
-    )
+
+    def write(messages):
+        facts = json.loads(messages[1][1])["facts"]
+        return Brief.model_validate(
+            {
+                **facts,
+                "summary": "The sample shows active hiring.",
+                "outlook_reason": "Candidate availability is unknown.",
+                "hiring_outlook": "Competitive",
+            }
+        )
+
+    writer = Mock()
+    writer.invoke.side_effect = write
+    model.with_structured_output.side_effect = {
+        Intake: RunnableLambda(intake.invoke),
+        Review: RunnableLambda(reviewer.invoke),
+        Brief: writer,
+    }.__getitem__
     return model, reviewer
 
 
@@ -85,7 +100,7 @@ class WorkflowTests(unittest.TestCase):
 
         model, reviewer = mock_provider(ambiguous)
         with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-            graph = build_graph(model, jobs_tool(client))
+            graph = build_graph(model, jobs_tool(client, cache_path=None))
             config = {"configurable": {"thread_id": "sample"}}
             state = graph.invoke(
                 {
