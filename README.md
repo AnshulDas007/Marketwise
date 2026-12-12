@@ -1,28 +1,41 @@
 # Marketwise
 
-Marketwise turns a hiring request into a talent market brief about demand, pay and skills. A typed Python LangGraph workflow asks for clarification when needed, searches Adzuna through a model-bound tool, reviews postings in batches, and creates JSON and Markdown from one Pydantic brief.
+Marketwise turns a role and location into a talent market brief. The Python application uses LangGraph for routing and human input, LangChain for model-bound Adzuna search, Pydantic for reports, and Flask for its browser interface.
 
-## Setup and tests
+## Run the web interface
 
-Use Python 3.13. From the project directory, run the following on macOS or Linux.
+From a fresh checkout with Python 3.13 on macOS or Linux:
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-cp -n .env.example .env
-.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m marketwise.web
 ```
 
-For live data, enter the Adzuna application ID and key in the ignored local environment file. The [Adzuna API](https://developer.adzuna.com/overview) supplies vacancy data. Its free evaluation key requires no payment details. Check account quotas and [attribution and licensing terms](https://developer.adzuna.com/docs/terms_of_service) before publishing results.
+Open [the local research desk](http://127.0.0.1:8765). Choose **Engineer in Texas**, select the Austin software engineering answer, then **Resume research**. Inspect the questions and search history, or download either brief format. Choose **Data analyst in London** to see the direct route. The example workflow requires no keys, makes no external calls and has no service fees.
 
-## Usage
+## Data and inference
 
-The library entry point is `marketwise.runner.run(model, request)`. Supply a configured hosted LangChain chat model supporting tool calls and structured output. The runner reads follow-up answers from standard input and returns the directory containing the JSON and Markdown brief. The hosted provider adapter, credentials and live verification are pending. No local model runtime is required.
+The two [guided samples](samples/) use search data captured from the Adzuna API and scripted intake, tool choices and review. The same LangGraph nodes, checkpoint, evidence calculations and export schemas run in both modes. The saved snapshots retain listing identifiers, titles, employer, dates, pay fields, source links and selected skill mentions. The condensed text field retains only review evidence. Briefs use the snapshot timestamp so recency remains reproducible. The guided target is five relevant ads and the default for a live run is 25.
 
-## Scope and results
+For arbitrary hiring requests the application accepts a configured hosted LangChain chat model through `marketwise.web.create_app(model)` or `marketwise.runner.run(model, request)`. It must support tool binding and Pydantic output. A hosted provider connection has yet to be integrated and tested. The browser exposes free-form requests only when a model instance is provided. Gemini has made zero calls in verification.
 
-The offline suite uses a scripted model and simulated HTTP transport. It exercises same-thread resume, direct routing, bounded retries, duplicate IDs, batches above 200 rows, pay exclusions and quota errors. The current country mappings cover India, the UK and the US. Results describe the sampled postings, and missing or predicted salaries are excluded from comparable pay. An in-memory checkpoint expires on process exit. There is no hosted deployment. Live samples and the recorded walkthrough are pending.
+For fresh Adzuna retrieval, copy `.env.example` to an ignored `.env` and enter the app ID and key there. The [Adzuna API](https://developer.adzuna.com/overview) is the source of vacancies and pay. Evaluation keys require no payment details. Account quotas and commercial licensing are governed by the [provider terms](https://developer.adzuna.com/docs/terms_of_service).
 
-Read the [one-page technical write-up](WRITEUP.md), [architecture](<Project Architecture.md>) and [requirements](<Project Requirement Doc (PRD).md>).
+## Verification
 
-A live Adzuna smoke test returned 50 listings for a London data analyst query with a 14-day window. The graph tests use fixtures and can be repeated without credentials.
+```sh
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m pip check
+```
+
+The suite checks both routes, checkpoint resume, repeated vague answers, stale submissions, isolated downloads, both export formats, sparse results, rate limits, timeouts, unreadable payloads, partial model failure, and 205 postings across five pages. A browser walkthrough exercised the ambiguous flow. The captured London and Austin examples retained 15 and 25 relevant postings respectively. These are sample counts from bounded searches.
+
+## Deliverables and limitations
+
+- [One-page technical write-up](WRITEUP.md) and [graph design and state fields](<Project Architecture.md>).
+- [PDF requirements audit and outstanding items](<Project Requirement Doc (PRD).md>).
+- [Clear brief](samples/clear/brief.md) and [ambiguous brief with clarification history](samples/ambiguous/brief.md). Each folder includes matching JSON.
+- [Narrated walkthrough](walkthrough.mp4) of the guided browser run and graph code. Narration uses a synthetic voice.
+
+The app runs on localhost, in one process. Its in-memory checkpoints expire on restart. The health endpoint is `/health`. Public deployment would need a production WSGI server, access controls and a shared checkpoint store or single-worker session routing. No deployment service has been provisioned. Country mappings cover India, the UK and the US. Ad snippets may omit skills, employer aliases may differ, and posting data cannot directly measure candidate supply. Live hosted-model accuracy, token consumption, latency and costs remain unmeasured.
