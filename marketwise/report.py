@@ -71,7 +71,7 @@ def report(state: dict) -> Brief:
     count = len(jobs)
     add(f"{count} unique relevant advertisements in the retrieved sample.", ids)
     recent = []
-    now = datetime.now(timezone.utc)
+    now = datetime.fromisoformat(state["as_of"]) if state.get("as_of") else datetime.now(timezone.utc)
     for key, job in jobs.items():
         try:
             posted = datetime.fromisoformat(job["created"])
@@ -110,11 +110,15 @@ def report(state: dict) -> Brief:
     reason = ("At least ten employers are recruiting across thirty or more relevant adverts."
               if outlook == "Hard to fill" else
               "Provisional demand-side assessment. The sample cannot establish candidate availability.")
+    if not count:
+        reason = "Unrated in practice: no relevant postings were established. Competitive is the schema default."
+    if state["warnings"]:
+        reason += " Evidence is incomplete."
     return Brief(summary=f"The search found {count} relevant postings for {plan['title']} in {plan['location']}. "
                  f"{len(pay)} supplied comparable annual pay.", insights=insights,
                  recommended_title=plan["title"], salary_band=band, priority_skills=skills,
                  hiring_outlook=outlook, outlook_reason=reason,
-                 run_notes={"request": state["request"], "clarifications": state["history"],
+                 run_notes={"mode": state.get("mode", "Configured chat model"), "request": state["request"], "clarifications": state["history"],
                             "searches": state["searches"], "postings_analysed": count,
                             "warnings": state["warnings"], "as_of": now.isoformat(),
                             "assumptions": ["One country and local currency per brief.",
