@@ -23,3 +23,8 @@ Optional work
 -------------
 
 The browser handles the clarification pause. Invalid model output has a bounded retry. Public deployment, a separate search-plan approval step, parallel review with LangGraph Send and long-term preference storage are still open.
+
+Latest verification scope
+-------------------------
+
+Live-mode code uses a bound jobs tool, model batch reviews and a structured final brief, with exact statistics checked in Python. Offline tests cover these contracts. The final acceptance checks require a verified hosted provider, two genuine sample runs, and a live assessment of output quality and latency. The published replay files are separately labelled under samples/offline.
