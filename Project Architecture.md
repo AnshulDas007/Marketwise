@@ -1,32 +1,38 @@
 # Marketwise architecture
 
-## Proposed execution flow
+## Execution flow
 
 ```mermaid
 flowchart TD
-    Intake -->|Clear| Plan
+    Start --> Intake
+    Intake -->|Clear| Fetch
     Intake -->|Ambiguous| Clarify
-    Clarify -->|Resume with answers| Plan
-    Plan --> Fetch
-    Fetch --> Filter[Deduplicate and assess relevance]
-    Filter -->|Too few and retries available| Broaden
-    Broaden --> Fetch
-    Filter -->|Enough or limit reached| Analyse
-    Analyse --> Brief[Pydantic brief]
+    Intake -->|Still vague after two rounds| Stop
+    Clarify -->|Resume with answers| Intake
+    Fetch["Select tool arguments, fetch, deduplicate and review in batches"] -->|Too few and attempts remain| Fetch
+    Fetch -->|Enough, error or retries exhausted| Brief
     Brief --> JSON
     Brief --> Markdown
 ```
-
-A Python CLI drives a LangGraph StateGraph. State carries the original request, clarification history, plan, search attempts, posting evidence, warnings and final brief. A checkpointer associates each clarification interrupt with a thread ID. A model selects arguments for a LangChain tool that queries the Adzuna listings endpoint. Credentials stay inside the tool boundary. Bound search broadening separately from transport retries so a quota error cannot trigger a wider search.
-
-Use the model for language tasks such as resolving ambiguous titles and identifying skill mentions. Aggregate counts and salary distributions in Python so every statistic can be reproduced. Derive both output formats from one validated record. Record weak evidence and missing data explicitly. Posting demand alone cannot measure candidate supply or time to hire.
-
-## Current status
-
-This design describes the implementation target. Live model selection and provider-backed sample runs are pending.
 
 ## Implemented components
 
 The graph runs as a library. Intake and clarification are separate nodes so resuming a checkpoint avoids repeating a model call. The fetch node validates the selected tool arguments, pages through the bounded job search and reviews fresh IDs before routing. The reporting node computes statistics from the retained records. Each invocation uses an in-memory checkpointer. The interactive runner exports both formats under a unique run directory.
 
 Offline tests exercise both routing decisions, a 205-posting retrieval over five pages, pay exclusions and a quota failure. A configured hosted model and live Adzuna data are required for end-to-end validation.
+
+## Browser flow and state fields
+
+Flask accepts a request and starts one graph per run. The signed browser session carries a random run identifier. The checkpoint stays in server memory. A response containing an interrupt renders a form. On submit the server checks the run identifier and question version, then invokes the same graph with a resume command. Each completed run can download one validated brief in either format.
+
+| State field | Purpose |
+| --- | --- |
+| request, target | Original hiring request including optional constraints, and desired number of relevant ads |
+| mode, as_of | Provenance and capture time for reproducible examples |
+| plan, questions, history | Extracted role, market, equivalent titles, outstanding questions and the answer transcript |
+| searches, seen | Executed tool arguments, result counts and unique posting IDs for deduplication |
+| accepted | Relevant evidence keyed by posting ID, including pay, dates, employer and extracted skills |
+| warnings, stop | Missing evidence, interrupted providers and conditions ending retrieval |
+| brief | Serializable Pydantic output, shared by UI, JSON and Markdown |
+
+Guided mode injects deterministic decisions and a recorded jobs tool. The same graph accepts a hosted chat model and the live Adzuna tool through the web app factory. The sample adapter represents only its two documented scenarios. Recency uses capture time. The UI uses a capability-limited session per browser and a per-run lock to serialize duplicate answers. A process restart drops in-flight work. No cross-run preference store is configured.
