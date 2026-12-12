@@ -5,7 +5,8 @@ from datetime import datetime, timedelta, timezone
 from statistics import median, quantiles
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from pydantic.json_schema import SkipJsonSchema
 
 from .adzuna import CURRENCIES
 
@@ -25,8 +26,8 @@ class Brief(BaseModel):
     priority_skills: list[str]
     hiring_outlook: Literal["Favourable", "Competitive", "Hard to fill"]
     outlook_reason: str
-    run_notes: dict
-    evidence: dict[str, str | None]
+    run_notes: SkipJsonSchema[dict] = Field(default_factory=dict)
+    evidence: SkipJsonSchema[dict[str, str | None]] = Field(default_factory=dict)
     source: str = "The Adzuna API — https://www.adzuna.co.uk/"
 
     def markdown(self) -> str:
