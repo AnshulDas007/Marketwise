@@ -25,7 +25,7 @@ a {
 }
 
 .nav {
-  height: 78px;
+  height: 68px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -51,22 +51,16 @@ header {
 }
 
 .intro {
-  margin: 56px 0 32px;
+  margin: 38px 0 28px;
 }
 
-.label,small {
+small {
   font-size: .82rem;
-}
-
-.label {
-  font-weight: 700;
-  color: #725037;
-  margin: 0 0 12px;
 }
 
 .intro h1 {
   font-family: "Baskervville",Georgia,serif;
-  font-size: clamp(2.8rem,6vw,4.75rem);
+  font-size: clamp(2.5rem,5vw,3.75rem);
   font-weight: 400;
   line-height: 1.05;
   letter-spacing: -.055em;
@@ -145,22 +139,6 @@ p.small,small {
   line-height: 1.45;
 }
 
-.example span {
-  float: right;
-}
-
-.steps {
-  padding-left: 24px;
-}
-
-.steps li {
-  padding: 8px 0 8px 8px;
-}
-
-.steps p {
-  margin: 4px 0;
-}
-
 .request {
   font-family: Georgia,serif;
   font-size: 1.3rem;
@@ -209,7 +187,7 @@ label {
   margin: 14px 0 7px;
 }
 
-select,textarea,input:not([type=hidden]) {
+textarea,input:not([type=hidden]):not([type=radio]) {
   padding: 12px;
   width: 100%;
   font: inherit;
@@ -280,4 +258,46 @@ summary {
   .actions a {
     font-size: .85rem;
   }
+}
+
+fieldset {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin: 8px 0;
+  padding: 10px 14px;
+  border: 1px solid #acb8a9;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.choice small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+}
+
+.choice:has(:checked) {
+  background: #edf3e9;
+  border-color: #235e49;
+}
+
+.choice input[type=radio] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #235e49;
 }
