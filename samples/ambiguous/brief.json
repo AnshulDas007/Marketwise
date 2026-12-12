@@ -1,8 +1,8 @@
 {
-  "summary": "The search found 25 relevant postings for Software engineer in Austin. 2 supplied comparable annual pay.",
+  "summary": "The search found 25 postings matching Software engineer in Austin. 2 supplied comparable annual pay.",
   "insights": [
     {
-      "finding": "25 unique relevant advertisements in the retrieved sample.",
+      "finding": "25 distinct postings matched the role.",
       "confidence": "Medium",
       "posting_ids": [
         "6000673483",
@@ -226,7 +226,7 @@
     "python"
   ],
   "hiring_outlook": "Competitive",
-  "outlook_reason": "Provisional demand-side assessment. The sample cannot establish candidate availability.",
+  "outlook_reason": "These ads show employers are hiring. They tell us little about how many candidates are available.",
   "run_notes": {
     "mode": "Guided example with scripted model decisions and saved Adzuna search data",
     "request": "Engineer in Texas",
@@ -256,8 +256,8 @@
     "as_of": "2026-12-12T06:37:29.544632+00:00",
     "assumptions": [
       "One country and local currency per brief.",
-      "Pay uses non-predicted annual range midpoints. Hourly mentions are excluded.",
-      "Outlook uses sampled employer demand as a proxy. Supply is unobserved."
+      "Pay figures use the midpoint of advertised annual ranges. Hourly and estimated pay are excluded.",
+      "The outlook reflects demand in these postings. Candidate supply is unknown."
     ]
   },
   "evidence": {
