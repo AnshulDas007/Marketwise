@@ -24,8 +24,11 @@ class WebTests(unittest.TestCase):
                 form["run_id"] = session.get("run", "")
         return self.client.post(path, data={"csrf": self.csrf, **form}, follow_redirects=True)
 
-    def test_home_opens_at_the_market_dropdown(self):
+    def test_home_requires_explicit_offline_selection(self):
         page = self.client.get("/")
+        self.assertNotIn(b'<select id="market"', page.data)
+        self.assertIn(b"Live research is unavailable", page.data)
+        page = self.post("/start", scenario="ambiguous")
         self.assertIn(b'<select id="market"', page.data)
         self.assertIn(b'<label for="market">Role and city</label>', page.data)
         for city in [b"Austin", b"Houston", b"Dallas"]:
@@ -38,10 +41,11 @@ class WebTests(unittest.TestCase):
         self.assertIn(b"Download Markdown", page.data)
         self.assertEqual(
             self.client.get("/brief.json").json,
-            json.loads((SAMPLES / "clear" / "brief.json").read_text()),
+            json.loads((SAMPLES / "clear" / "brief.json").read_text(encoding="utf-8")),
         )
         self.assertEqual(
-            self.client.get("/brief.md").data, (SAMPLES / "clear" / "brief.md").read_bytes()
+            self.client.get("/brief.md").get_data(as_text=True),
+            (SAMPLES / "clear" / "brief.md").read_text(encoding="utf-8"),
         )
         self.assertEqual(self.app.test_client().get("/brief.json").status_code, 404)
 
@@ -53,7 +57,7 @@ class WebTests(unittest.TestCase):
         self.assertEqual(self.post("/resume", version="1", answer0=ANSWER).status_code, 409)
         self.assertEqual(
             self.client.get("/brief.json").json,
-            json.loads((SAMPLES / "ambiguous" / "brief.json").read_text()),
+            json.loads((SAMPLES / "ambiguous" / "brief.json").read_text(encoding="utf-8")),
         )
 
     def test_saved_texas_answers_use_the_selected_market(self):
@@ -100,7 +104,9 @@ class WebTests(unittest.TestCase):
             return httpx.Response(200, json={"results": [advert(i) for i in range(25)]})
 
         with httpx.Client(transport=httpx.MockTransport(handler)) as transport:
-            with patch("marketwise.web.jobs_tool", return_value=jobs_tool(transport)):
+            with patch(
+                "marketwise.web.jobs_tool", return_value=jobs_tool(transport, cache_path=None)
+            ):
                 app = create_app(model)
             self.client = app.test_client()
             self.assertIn(b"Run live search", self.client.get("/").data)
@@ -120,4 +126,6 @@ class WebTests(unittest.TestCase):
         self.assertFalse(self.client.get("/health").json["hosted_model_configured"])
         self.assertEqual(self.post("/start", scenario="live", request="Analyst").status_code, 400)
         self.assertEqual(self.client.post("/start", data={"scenario": "clear"}).status_code, 403)
-        self.assertEqual(self.post("/resume", version="1", answer0=ANSWER, run_id="expired").status_code, 409)
+        self.assertEqual(
+            self.post("/resume", version="1", answer0=ANSWER, run_id="expired").status_code, 409
+        )
