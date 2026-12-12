@@ -94,11 +94,15 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
 
     @app.get("/")
     def home():
+        if session.get("run") not in runs:
+            return start_run("ambiguous", show_page=True)
         return render()
 
     @app.post("/start")
     def start():
-        slug = request.form.get("scenario", "")
+        return start_run(request.form.get("scenario", ""))
+
+    def start_run(slug: str, show_page: bool = False):
         if slug in SCENARIOS:
             snapshot = json.loads((SAMPLES / slug / "search.json").read_text())
             graph = build_graph(ExampleDecisions(), recorded_tool(snapshot))
@@ -125,9 +129,9 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
             runs.pop(session.get("run"), None)
             runs[key] = run
             session["run"] = key
-        return advance(key, run, inputs)
+        return advance(key, run, inputs, show_page=show_page)
 
-    def advance(key, run, inputs):
+    def advance(key, run, inputs, show_page=False):
         try:
             run.state = run.graph.invoke(inputs, {"configurable": {"thread_id": key}})
         except Exception as exc:
@@ -135,7 +139,7 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
             run.state = {"warnings": ["The run could not finish. Start a new request to retry."]}
         run.version += 1
         run.touched = monotonic()
-        return redirect(url_for("home"), code=303)
+        return render() if show_page else redirect(url_for("home"), code=303)
 
     @app.post("/resume")
     def resume():
