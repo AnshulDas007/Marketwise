@@ -7,13 +7,14 @@ from test_workflow import advert, mock_provider
 
 from marketwise.adzuna import jobs_tool
 from marketwise.graph import build_graph
+from marketwise.report import Brief
 
 
 @patch.dict("os.environ", {"ADZUNA_APP_ID": "test", "ADZUNA_APP_KEY": "test"})
 class FailureTests(unittest.TestCase):
     def execute(self, model, handler):
         with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-            return build_graph(model, jobs_tool(client)).invoke(
+            return build_graph(model, jobs_tool(client, cache_path=None)).invoke(
                 {"request": "Data analyst in London"}, {"configurable": {"thread_id": "failure"}}
             )
 
@@ -46,6 +47,34 @@ class FailureTests(unittest.TestCase):
         self.assertEqual(len(state["accepted"]), 12)
         self.assertEqual(len(state["searches"]), 1)
         self.assertIn("partial", str(state["warnings"]))
+
+    def test_brief_validation_retries_without_fetching_again(self):
+        for recover in (True, False):
+            with self.subTest(recover=recover):
+                model, _ = mock_provider()
+                writer = model.with_structured_output(Brief)
+                write = writer.invoke.side_effect
+
+                def draft(messages):
+                    brief = write(messages)
+                    if writer.invoke.call_count == 1:
+                        return brief.model_copy(update={"salary_band": "unsupported pay"})
+                    return brief if recover else None
+
+                writer.invoke.side_effect = draft
+                state = self.execute(
+                    model,
+                    lambda r: httpx.Response(200, json={"results": [advert(i) for i in range(25)]}),
+                )
+                self.assertEqual(len(state["searches"]), 1)
+                self.assertEqual(writer.invoke.call_count, 2)
+                if recover:
+                    self.assertIn("35,000", state["brief"]["salary_band"])
+                else:
+                    self.assertNotIn("brief", state)
+                    self.assertIn(
+                        "The model could not produce a validated brief.", state["warnings"]
+                    )
 
     def test_timeout_or_bad_payload_ends_search(self):
         def timeout(request):
