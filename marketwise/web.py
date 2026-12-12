@@ -31,7 +31,7 @@ from .examples import (
 from .graph import build_graph
 from .report import Brief
 
-SAMPLES = Path(__file__).resolve().parents[1] / "samples"
+SAMPLES = Path(__file__).resolve().parents[1] / "samples" / "offline"
 
 
 @dataclass
@@ -94,18 +94,14 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
 
     @app.get("/")
     def home():
-        if session.get("run") not in runs:
-            return start_run("ambiguous", show_page=True)
         return render()
 
     @app.post("/start")
     def start():
-        return start_run(request.form.get("scenario", ""))
-
-    def start_run(slug: str, show_page: bool = False):
+        slug = request.form.get("scenario", "")
         if slug in SCENARIOS:
-            snapshot = json.loads((SAMPLES / slug / "search.json").read_text())
-            graph = build_graph(ExampleDecisions(), recorded_tool(snapshot))
+            snapshot = json.loads((SAMPLES / slug / "search.json").read_text(encoding="utf-8"))
+            graph = build_graph(ExampleDecisions(), recorded_tool(snapshot), offline=True)
             inputs = dict(
                 request=SCENARIOS[slug], as_of=snapshot["as_of"], target=5, mode=EXAMPLE_MODE
             )
@@ -129,9 +125,9 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
             runs.pop(session.get("run"), None)
             runs[key] = run
             session["run"] = key
-        return advance(key, run, inputs, show_page=show_page)
+        return advance(key, run, inputs)
 
-    def advance(key, run, inputs, show_page=False):
+    def advance(key, run, inputs):
         try:
             run.state = run.graph.invoke(inputs, {"configurable": {"thread_id": key}})
         except Exception as exc:
@@ -139,7 +135,7 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
             run.state = {"warnings": ["The run could not finish. Start a new request to retry."]}
         run.version += 1
         run.touched = monotonic()
-        return render() if show_page else redirect(url_for("home"), code=303)
+        return redirect(url_for("home"), code=303)
 
     @app.post("/resume")
     def resume():
