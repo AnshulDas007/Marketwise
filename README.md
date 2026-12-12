@@ -1,43 +1,71 @@
 Marketwise
 ==========
 
-A hiring manager asks for an engineer in Texas. Before looking at salaries, it helps to know whether they mean a software engineer in Austin or a civil engineer in Houston. Marketwise asks for that detail, then puts the matching job ads, pay ranges and common skills into a short brief.
+Marketwise turns a hiring request into a brief about demand, pay and skills. It uses Flask for the browser, LangGraph for clarification and routing, and the Adzuna listings API for job data.
 
-Try it on your Mac
-------------------
+Run locally
+-----------
 
-From the project folder, use Python 3.13 to start the Flask app.
+Install Python 3.13 and Git. From a terminal, clone the project and enter its directory.
 
 ```sh
-python3 -m venv .venv
+git clone https://github.com/AnshulDas007/Marketwise.git
+cd Marketwise
+```
+
+Choose the commands for your system. They run Python from the project’s virtual environment, so you can skip activation.
+
+**macOS and Linux**
+
+```sh
+python3.13 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m marketwise.web
 ```
 
-Open [Marketwise](http://127.0.0.1:8765/). The home page opens the Texas request at its clarification step. Pick a specialty and city from the Role and city dropdown. The London sample in the sidebar opens a data analyst brief straight away. Austin, Houston and Dallas each have their own saved search. Choose Resume research to see the results, then download the brief as Markdown or JSON.
+**Windows PowerShell**
 
-Where the numbers come from
----------------------------
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m marketwise.web
+```
 
-The examples replay real Adzuna searches. A small set of rules handles the model’s part of the demo, so replay works offline without a key. The sample files keep posting IDs, source links, pay fields and the skill words used in the analysis. Each brief measures recency from the date of its saved search.
+Open [Marketwise](http://127.0.0.1:8765/). The startup command serves the interface with live research marked unavailable until a hosted model is supplied. To try the workflow without credentials, select a request under Offline test mode. Texas asks you to choose a specialty and city. London opens its saved brief directly.
 
-A fresh search needs Adzuna credentials in the local `.env`. Copy `.env.example` to get the variable names. For free-form hiring requests, the app also needs a hosted LangChain model that supports tool calls and structured output. Pass that model to `marketwise.web.create_app(model)` for the browser or `marketwise.runner.run(model, request)` for the terminal. A live hosted-model run is still outstanding. [Adzuna API access and terms](https://developer.adzuna.com/docs/terms_of_service)
+Live research and offline tests
+-------------------------------
 
-What to check
+The live graph accepts a LangChain chat model through `marketwise.web.create_app(model)` or `marketwise.runner.run(model, request)`. It calls the model for intake, tool arguments, posting review and the final structured brief. Python calculates salary statistics, pay disclosure and support counts and checks the model’s returned figures. A hosted provider still needs to be connected and tested. The checkout includes no verified Gemini integration or live model-backed samples.
+
+Fresh Adzuna retrieval needs the two variables from `.env.example` set in the ignored local `.env`. Successful pages are cached in `.cache/adzuna.sqlite3` for 24 hours. The cache key includes the market, query, window and page. A failed page can be retried while previously downloaded pages remain available. [Adzuna API terms](https://developer.adzuna.com/docs/terms_of_service)
+
+The recordings in [samples/offline](samples/offline/) use real Adzuna postings and scripted decisions. The London recording has 15 matches. The Austin recording has 25, but only two ads supply comparable annual salaries. Neither recording establishes how well a hosted model performs.
+
+Run the tests
 -------------
+
+Open a second terminal in the project directory.
+
+**macOS and Linux**
 
 ```sh
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python -m pip check
 ```
 
-The tests cover clarification and resume, the two search retries, incomplete salaries, provider errors, a 205-posting search, and the contents of both downloads. The saved London run matched 15 postings. Austin matched 25, but only two had comparable annual pay. Treat a salary recommendation based on two ads cautiously.
+**Windows PowerShell**
 
-The app runs locally in one Flask process. Restarting it clears unfinished requests. The health check is `/health`. A public deployment would need a production server and a way to retain checkpoints across restarts. The supported markets are India, the UK and the US.
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m pip check
+```
+
+Tests use model doubles and simulated HTTP responses. They cover both graph routes, checkpoint resume, pay exclusions, malformed output, disk caching and a 205-posting search. The health check is `/health`. Restarting the Flask process clears unfinished threads. A public deployment would need a production web server and durable checkpoints.
 
 Project files
 -------------
 
-- [Clear sample](samples/clear/brief.md) and [sample with clarification](samples/ambiguous/brief.md)
-- [One-page write-up](WRITEUP.md) and [narrated walkthrough](walkthrough.mp4) (synthetic voice)
-- [Graph and state fields](<Project Architecture.md>) and [assessment checklist](<Project Requirement Doc (PRD).md>)
+- [Sample status](samples/README.md) and [one-page write-up](WRITEUP.md)
+- [Graph walkthrough and state fields](<Project Architecture.md>) and [assessment checklist](<Project Requirement Doc (PRD).md>)
+- [Earlier video of the offline workflow](walkthrough.mp4), with synthetic narration
