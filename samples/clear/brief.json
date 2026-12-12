@@ -1,8 +1,8 @@
 {
-  "summary": "The search found 15 relevant postings for Data analyst in London. 10 supplied comparable annual pay.",
+  "summary": "The search found 15 postings matching Data analyst in London. 10 supplied comparable annual pay.",
   "insights": [
     {
-      "finding": "15 unique relevant advertisements in the retrieved sample.",
+      "finding": "15 distinct postings matched the role.",
       "confidence": "Medium",
       "posting_ids": [
         "6000423955",
@@ -193,7 +193,7 @@
     "python"
   ],
   "hiring_outlook": "Competitive",
-  "outlook_reason": "Provisional demand-side assessment. The sample cannot establish candidate availability.",
+  "outlook_reason": "These ads show employers are hiring. They tell us little about how many candidates are available.",
   "run_notes": {
     "mode": "Guided example with scripted model decisions and saved Adzuna search data",
     "request": "Data analyst in London, UK",
@@ -214,8 +214,8 @@
     "as_of": "2026-12-12T06:37:27.229976+00:00",
     "assumptions": [
       "One country and local currency per brief.",
-      "Pay uses non-predicted annual range midpoints. Hourly mentions are excluded.",
-      "Outlook uses sampled employer demand as a proxy. Supply is unobserved."
+      "Pay figures use the midpoint of advertised annual ranges. Hourly and estimated pay are excluded.",
+      "The outlook reflects demand in these postings. Candidate supply is unknown."
     ]
   },
   "evidence": {
