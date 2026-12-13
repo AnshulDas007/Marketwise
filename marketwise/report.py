@@ -120,8 +120,10 @@ def midpoint(job: dict) -> float | None:
     if re.search(
         r"\bhourly\b|\b(?:daily|weekly|monthly)\s+(?:pay|rate|salary|wage|compensation)\b"
         r"|\b(?:paid|pay|salary|wage|rate)\s+(?:hourly|daily|weekly|monthly)\b"
-        r"|\bper\s+(?:hour|hr|day|week|month)\b|/\s*(?:hr|hour|day|week|month|mo)\b"
-        r"|\d\s*(?:hourly|daily|weekly|monthly|an hour|a day|a month)\b",
+        r"|(?:\bper\s+|/\s*)(?:hour|hr|day|shift|week|wk|month|mo)\b"
+        r"|\d\s*(?:hourly|daily|weekly|monthly|an\s+hour|a\s+(?:day|shift|week|month))\b"
+        r"|\d\s*(?:/\s*h|p[./]?(?:h|hr|d|w|wk)|p/m)\b"
+        r"|[£$₹]\s*\d[\d,.]*\s*p\.?m\b",
         job["title"] + " " + job["text"],
         re.IGNORECASE,
     ):
