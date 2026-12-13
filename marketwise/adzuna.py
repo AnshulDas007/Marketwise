@@ -25,31 +25,43 @@ class Search(BaseModel):
     pages: int = Field(default=1, ge=1, le=5)
 
 
+def listing_link(value: object) -> str | None:
+    """Keep the public listing path even when Adzuna adds tracking parameters."""
+    if not isinstance(value, str):
+        return None
+    try:
+        parts = urlsplit(value)
+    except ValueError:
+        return None
+    if parts.scheme not in {"https", "http"} or not parts.hostname or parts.username:
+        return None
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
+
+
 def jobs_tool(client: httpx.Client, cache_path: Path | None = CACHE_FILE):
     def fetch_page(url, params):
         response = client.get(url, params=params, timeout=12.0)
         response.raise_for_status()
         rows = response.json()["results"]
         if not isinstance(rows, list):
-            raise ValueError("Expected a list of postings")
+            raise TypeError("Expected a list of postings")
         jobs = []
         for row in rows:
             if not isinstance(row, dict) or not row.get("id") or not row.get("title"):
                 continue
             company = row.get("company")
-            url_parts = urlsplit(str(row.get("redirect_url") or ""))
-            link = urlunsplit((url_parts.scheme, url_parts.netloc, url_parts.path, "", ""))
+            name = company.get("display_name") if isinstance(company, dict) else None
             jobs.append(
                 {
                     "id": str(row["id"]),
                     "title": str(row["title"])[:240],
-                    "company": company.get("display_name") if isinstance(company, dict) else None,
+                    "company": name.strip() if isinstance(name, str) else None,
                     "text": str(row.get("description") or "")[:1200],
                     "created": row.get("created"),
                     "min": row.get("salary_min"),
                     "max": row.get("salary_max"),
                     "predicted": row.get("salary_is_predicted"),
-                    "url": link if url_parts.scheme in {"http", "https"} else None,
+                    "url": listing_link(row.get("redirect_url")),
                 }
             )
         return {"jobs": jobs, "last_page": len(rows) < 50}
@@ -72,7 +84,7 @@ def jobs_tool(client: httpx.Client, cache_path: Path | None = CACHE_FILE):
             db.execute(
                 "CREATE TABLE IF NOT EXISTS pages (query TEXT PRIMARY KEY, saved REAL, data TEXT)"
             )
-            # Lock across the miss and download so concurrent reruns share the same API call.
+            # A second request for this page waits for the first download to finish.
             db.execute("BEGIN IMMEDIATE")
             db.execute("DELETE FROM pages WHERE saved < ?", (time.time() - CACHE_SECONDS,))
             hit = db.execute("SELECT data FROM pages WHERE query = ?", (cache_key,)).fetchone()
@@ -108,10 +120,10 @@ def jobs_tool(client: httpx.Client, cache_path: Path | None = CACHE_FILE):
                 error = f"Adzuna returned HTTP {exc.response.status_code}."
                 break
             except PermissionError:
-                error = "Missing Adzuna credentials or cache access."
+                error = "Check the Adzuna credentials and cache permissions."
                 break
             except (httpx.RequestError, ValueError, KeyError, TypeError):
-                error = "Adzuna request failed or returned unreadable data."
+                error = "The Adzuna request failed or the response contained invalid data."
                 break
             except (sqlite3.Error, OSError):
                 error = "The Adzuna cache is unavailable. Check disk permissions before retrying."
