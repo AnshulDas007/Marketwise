@@ -29,7 +29,7 @@ from .examples import (
     recorded_tool,
 )
 from .graph import build_graph
-from .report import Brief
+from .report import Brief, skill_label
 
 SAMPLES = Path(__file__).resolve().parents[1] / "samples" / "offline"
 
@@ -56,11 +56,23 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
     registry_lock = Lock()
     load_dotenv()
 
-    def render(error=None, status=200):
+    app.add_template_filter(skill_label)
+    saved = {
+        slug: Brief.model_validate_json((SAMPLES / slug / "brief.json").read_bytes())
+        for slug in SCENARIOS
+    }
+
+    def current_run():
         run = runs.get(session.get("run"))
+        if run and (run.lock.locked() or monotonic() - run.touched <= 3600):
+            return run
+        return None
+
+    def render(error=None, status=200, *, fresh=False, sample=None):
+        run = None if fresh or sample else current_run()
         state = run.state if run else {}
         pauses = state.get("__interrupt__", [])
-        brief = Brief.model_validate(state["brief"]) if state.get("brief") else None
+        brief = Brief.model_validate(state["brief"]) if state.get("brief") else saved.get(sample)
         session.setdefault("csrf", secrets.token_urlsafe(24))
         return render_template(
             "index.html",
@@ -68,6 +80,8 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
             state=state,
             error=error,
             brief=brief,
+            sample=sample,
+            saved=saved,
             live=model is not None,
             requests=SCENARIOS,
             markets=TEXAS_MARKETS,
@@ -78,9 +92,10 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
     def check_form():
         if request.method == "POST" and (
             not session.get("csrf")
+            or not request.form.get("csrf", "").isascii()
             or not secrets.compare_digest(request.form.get("csrf", ""), session["csrf"])
         ):
-            abort(403)
+            return render("This form expired. Refresh the page and try again.", 403)
 
     @app.after_request
     def headers(response):
@@ -96,21 +111,43 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
     def home():
         return render()
 
+    @app.get("/new")
+    def new_request():
+        return render(fresh=True)
+
+    @app.get("/samples/<slug>")
+    def sample_brief(slug):
+        if slug not in saved:
+            abort(404)
+        return render(sample=slug)
+
+    @app.errorhandler(404)
+    def missing_page(error):
+        return render(
+            "We couldn't find that page or brief. Start a new search below.", 404, fresh=True
+        )
+
     @app.post("/start")
     def start():
         slug = request.form.get("scenario", "")
         if slug in SCENARIOS:
             snapshot = json.loads((SAMPLES / slug / "search.json").read_text(encoding="utf-8"))
             graph = build_graph(ExampleDecisions(), recorded_tool(snapshot), offline=True)
-            inputs = dict(
-                request=SCENARIOS[slug], as_of=snapshot["as_of"], target=5, mode=EXAMPLE_MODE
-            )
+            inputs = {
+                "request": SCENARIOS[slug],
+                "as_of": snapshot["as_of"],
+                "target": 5,
+                "mode": EXAMPLE_MODE,
+            }
         elif slug == "live" and model is not None:
             prompt = request.form.get("request", "").strip()
             if not 3 <= len(prompt) <= 2000:
-                return render("Enter a hiring request between 3 and 2,000 characters.", 400)
+                return render("Enter a request between 3 and 2,000 characters.", 400, fresh=True)
             graph = build_graph(model, live_jobs)
-            inputs = {"request": prompt, "mode": "Hosted model and live Adzuna"}
+            inputs = {
+                "request": prompt,
+                "mode": "Hosted model with Adzuna listings (cached for up to 24 hours).",
+            }
         else:
             return render("Choose an available request.", 400)
         key = secrets.token_urlsafe(24)
@@ -120,17 +157,18 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
                 k for k, r in runs.items() if monotonic() - r.touched > 3600 and not r.lock.locked()
             ]:
                 runs.pop(stale)
-            if len(runs) >= 128:
+            if len(runs) >= 128 and session.get("run") not in runs:
                 return render("The server is at capacity. Try again later.", 503)
             runs.pop(session.get("run"), None)
             runs[key] = run
             session["run"] = key
-        return advance(key, run, inputs)
+        with run.lock:
+            return advance(key, run, inputs)
 
     def advance(key, run, inputs):
         try:
             run.state = run.graph.invoke(inputs, {"configurable": {"thread_id": key}})
-        except Exception as exc:
+        except (ValueError, RuntimeError, OSError, KeyError, TypeError) as exc:
             app.logger.warning("Graph invocation failed (%s)", type(exc).__name__)
             run.state = {"warnings": ["The run could not finish. Start a new request to retry."]}
         run.version += 1
@@ -140,7 +178,7 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
     @app.post("/resume")
     def resume():
         key = session.get("run")
-        run = runs.get(key)
+        run = current_run()
         if run is None:
             return render("This run expired. Start the request again.", 409)
         with run.lock:
@@ -160,12 +198,22 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
                 return render("Enter an answer of up to 1,000 characters for each question.", 400)
             return advance(key, run, Command(resume=answers))
 
+    @app.get("/samples/<slug>/brief.<fmt>")
     @app.get("/brief.<fmt>")
-    def download(fmt):
-        run = runs.get(session.get("run"))
-        if fmt not in {"md", "json"} or not run or "brief" not in run.state:
+    def download(fmt, slug=None):
+        if fmt not in {"md", "json"}:
             abort(404)
-        brief = Brief.model_validate(run.state["brief"])
+        if slug is not None:
+            if slug not in saved:
+                abort(404)
+            brief = saved[slug]
+        else:
+            run = current_run()
+            if not run or "brief" not in run.state:
+                abort(404)
+            if request.args.get("run", session["run"]) != session["run"]:
+                return render("A newer request replaced this brief. Open the latest result.", 409)
+            brief = Brief.model_validate(run.state["brief"])
         body = brief.markdown() if fmt == "md" else brief.model_dump_json(indent=2)
         return Response(
             body,
