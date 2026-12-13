@@ -13,6 +13,7 @@
   --chrome: #f2f2f4;
   --silver: #b2b3bc;
   --laser: #ff2748;
+  --highlight: #ff526b;
   --curve: cubic-bezier(.22, 1, .36, 1);
   background: var(--obsidian);
   color: var(--chrome);
@@ -25,12 +26,13 @@ body, h1, h2, p, dd, dl { margin: 0; }
 h1, h2 { text-wrap: balance; overflow-wrap: anywhere; }
 p { text-wrap: pretty; overflow-wrap: anywhere; }
 a { color: inherit; text-decoration: none; }
-a:hover, summary:hover { color: white; }
+a:is(:hover, :focus-visible), summary:is(:hover, :focus-visible) { color: var(--highlight); }
 strong { font-weight: 600; color: var(--chrome); }
 button, input, textarea, select { font: inherit; color: inherit; }
 a, button, summary, select {
   cursor: pointer;
-  transition: transform .5s var(--curve), opacity .3s var(--curve);
+  transition: transform .5s var(--curve), opacity .3s var(--curve), color .3s var(--curve),
+    border-color .3s var(--curve), background-color .3s var(--curve), box-shadow .3s var(--curve);
 }
 :focus-visible { outline: 2px solid #ff627a; outline-offset: 4px; }
 .skip { position: absolute; top: -96px; background: var(--surface); padding: 8px; }
@@ -59,13 +61,34 @@ nav, .brand, .toolbar, .actions, footer, .role, .share, .mode, .controls {
 nav {
   position: relative;
   z-index: 1;
-  gap: 32px;
-  border: 1px solid var(--edge);
-  border-radius: 16px;
-  padding: 12px 24px;
-  background: rgb(21 21 23 / 74%);
-  backdrop-filter: blur(16px);
+  gap: 24px;
+  padding-block: 4px;
   color: #cbccd2;
+}
+.glass, .button-sm, .choice select {
+  border: 1px solid rgb(255 255 255 / 18%);
+  background-color: rgb(156 161 184 / 9%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 22%),
+    inset 0 -1px 0 rgb(255 255 255 / 8%),
+    inset 0 0 16px rgb(220 230 255 / 5%),
+    0 8px 24px rgb(0 0 0 / 24%);
+}
+.guide {
+  padding: 12px 24px;
+  border-radius: 999px;
+  color: var(--chrome);
+}
+.guide:is(:hover, :focus-visible), .button-sm:is(:hover, :focus-visible),
+.picker:is(:hover, :focus-visible, [aria-expanded=true], [aria-invalid=true]) {
+  border-color: rgb(255 64 93 / 80%);
+  background-color: rgb(237 20 60 / 13%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 28%),
+    inset 0 0 16px rgb(255 67 103 / 9%),
+    0 0 24px rgb(255 20 60 / 12%);
 }
 .brand { margin-right: auto; gap: 8px; color: var(--chrome); }
 .external { display: inline-flex; align-items: center; gap: 8px; }
@@ -129,24 +152,77 @@ label { display: block; margin-block: 16px 8px; }
   transform: rotate(45deg);
   pointer-events: none;
 }
-select, textarea, input:not([type=hidden]) {
+select, .picker, textarea, input:not([type=hidden]) {
   display: block;
   width: 100%;
   border: 1px solid #47474e;
   border-radius: 10px;
   padding: 12px 16px;
   min-height: 52px;
-  background: var(--surface);
 }
+textarea, input:not([type=hidden]) { background: var(--surface); }
 textarea { resize: vertical; }
-select { appearance: none; padding-right: 48px; text-overflow: ellipsis; }
+select, .picker {
+  appearance: none;
+  text-align: left;
+  padding-right: 48px;
+  border-radius: 999px;
+  padding-left: 24px;
+  text-overflow: ellipsis;
+}
+.choice select[hidden] { display: none; }
+.picker { background-color: rgb(156 161 184 / 9%); }
+.choice::after { transition: transform .5s var(--curve); }
+.choice:has([aria-expanded=true])::after {
+  transform: translateY(4px) rotate(225deg);
+  border-color: var(--highlight);
+}
+.choice:hover::after { border-color: var(--highlight); }
+.picker-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  z-index: 2;
+  width: 100%;
+  padding: 8px;
+  margin: 0;
+  border-radius: 24px;
+  max-height: min(280px, 45dvh);
+  overflow: auto;
+  list-style: none;
+  background-color: rgb(27 27 34 / 85%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 26%),
+    inset 0 0 24px rgb(219 225 255 / 6%),
+    0 16px 48px rgb(0 0 0 / 62%);
+}
+.picker-menu.above { top: auto; bottom: calc(100% + 8px); }
+.picker-menu li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.picker-menu [aria-selected=true]::after {
+  content: "✓";
+  font-weight: 600;
+  color: var(--highlight);
+}
+.picker-menu .highlight {
+  background-color: rgb(255 39 72 / 20%);
+  box-shadow: inset 0 0 0 1px rgb(255 83 107 / 44%);
+  color: #ffe5e9;
+}
 select:hover, input:hover, textarea:hover { border-color: var(--silver); }
 form > button { margin-top: 16px; }
 .button-md, .button-sm {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  border-radius: 10px;
+  border-radius: 999px;
   gap: 12px;
   padding: 8px 12px;
   min-height: 48px;
@@ -156,13 +232,13 @@ form > button { margin-top: 16px; }
   color: white;
   border: 1px solid var(--laser);
   min-width: 184px;
+  box-shadow: inset 0 1px 0 #ff8396, inset 0 -2px 8px #9c001d55;
 }
-.button-md:hover { background: #ee0b34; transform: translateY(-2px); }
+.button-md:hover { background: #ee0b34; box-shadow: inset 0 1px 0 #ff95a5, 0 4px 24px #ff143c55; transform: translateY(-2px); }
 .button-md:disabled { opacity: .65; cursor: progress; }
 .arrow { font-size: 1.25rem; transition: transform .5s var(--curve); }
 .button-md:hover .arrow, .entry:hover .arrow { transform: translateX(4px); }
-.button-sm { background: var(--surface); border: 1px solid #3c3c43; min-height: 40px; }
-.button-sm:hover { border-color: var(--silver); }
+.button-sm { min-height: 40px; padding-inline: 16px; }
 a:active, .button-md:active, .button-sm:active { transform: scale(.98); }
 form .caption-2, .library .caption-2 { margin-top: 12px; color: #a2a3ac; }
 
@@ -182,10 +258,12 @@ form .caption-2, .library .caption-2 { margin-top: 12px; color: #a2a3ac; }
 .labels { padding-block: 12px; }
 .entry { color: #d3d3d9; border-top: 1px solid var(--edge); }
 .entry:last-child { border-radius: 0 0 16px 16px; }
-.entry:hover { background: #1b1b1e; }
+.entry:is(:hover, :focus-visible) { background: rgb(255 39 72 / 9%); }
+.entry:is(:hover, :focus-visible) :is(.role, .arrow, .city) { color: var(--highlight); }
+.entry:is(:hover, :focus-visible) .document { border-color: currentColor; }
 .entry .arrow { color: var(--silver); justify-self: end; }
-.entry:hover .arrow { color: var(--laser); }
 .role { gap: 12px; color: var(--chrome); }
+.role, .city { transition: color .3s var(--curve); }
 .document {
   width: 16px;
   height: 20px;
@@ -247,12 +325,14 @@ footer a { color: var(--chrome); }
 
 @media (prefers-reduced-motion: no-preference) {
   .intro, .brief { animation: arrive .6s var(--curve); }
+  .picker-menu:not([hidden]) { animation: reveal .3s var(--curve); }
+  @keyframes reveal { from { opacity: 0; transform: scale(.98); } }
   .loading i { animation: fade 1s var(--curve) infinite alternate; }
   @keyframes arrive { from { opacity: 0; transform: translateY(16px); } }
   @keyframes fade { to { opacity: .2; } }
 }
 @media (prefers-reduced-motion: reduce) {
-  a, button, .arrow { transition: none; }
+  a, button, summary, .role, .city, .arrow, .choice::after { transition: none; }
   a:hover, button:hover, .arrow, a:active, button:active { transform: none !important; }
 }
 @media (max-width: 1170px) {
@@ -271,7 +351,8 @@ footer a { color: var(--chrome); }
 }
 @media (max-width: 760px) {
   .wrap { width: calc(100% - 32px); }
-  nav { gap: 16px; padding: 12px 16px; }
+  nav { gap: 8px; }
+  .guide { padding: 12px 16px; }
   .brand { font-size: 1.25rem; line-height: 1.75rem; }
   .brand img { width: 28px; height: 24px; }
   header { padding-top: 16px; }
@@ -303,9 +384,12 @@ footer a { color: var(--chrome); }
   .heading-1, .heading-2 { font-size: 1.875rem; line-height: 2.25rem; }
   .entry { padding-inline: 12px; }
   .role { font-size: .875rem; line-height: 1.25rem; }
-  select { font-size: .875rem; padding-left: 12px; padding-right: 32px; }
+  .guide { padding: 12px; }
+  select, .picker { font-size: .875rem; padding-left: 16px; padding-right: 32px; }
   .choice::after { right: 16px; }
 }
 @media (forced-colors: active) {
   h1 { color: CanvasText; }
+  .picker-menu { background: Canvas; }
+  .picker-menu li.highlight { outline: 2px solid Highlight; }
 }
