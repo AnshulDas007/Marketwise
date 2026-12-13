@@ -1,30 +1,30 @@
-Marketwise
-==========
+How Marketwise builds a hiring brief
+===================================
 
-A hiring manager looking for a software engineer in Austin might see a median salary of USD 152,000 and use it to set a budget. In the saved search, just two of the 25 matching ads supplied comparable annual pay. The brief puts that warning next to the figure.
+Marketwise turns a hiring request into a brief on demand, pay and skills. In the [Austin search](samples/offline/ambiguous/brief.md), 25 ads matched the role, but only two disclosed comparable annual pay. Their median midpoint was USD 152,000. I’d ask for more evidence before using that figure to set a budget.
 
 Architecture
 ------------
 
-Flask gives each request a LangGraph thread. The typed state holds the original request, answers, search plan, queries, posting IDs and results. Keeping the search history in the graph makes it possible to explain why a search covered 90 days when it started at 14.
+Flask gives each request a LangGraph thread. Its [typed state](marketwise/graph.py#L41-L59) keeps the request, answers, search plan and findings together. The graph tracks every ad it has seen separately from those it accepts. That way, a page of duplicates can’t satisfy the search target.
 
-With a chat model supplied, intake proposes titles and a market. The model calls the bound Adzuna tool, and Python checks the arguments before spending a request. The graph reviews new ads in batches of 12 and counts relevant IDs before deciding whether to widen the search. This matters when a page contains many unrelated titles. A shortfall can trigger two more searches, at 30 and 90 days.
+The live workflow expects a chat model to propose a query for the [Adzuna tool](marketwise/adzuna.py#L99-L116). Python checks the query against the plan. The model reviews new ads in batches of 12 for relevance and skills. If too few qualify, the graph widens the window from 14 to 30 days, then to 90.
 
-Python computes salary midpoints, quartiles and counts. The model writes a Pydantic brief. If the figures change, it gets one more attempt. One validated record supplies both downloads.
+Python calculates pay and counts each skill once per ad. If the model changes a figure, the [brief writer](marketwise/graph.py#L334-L376) gives it one more attempt without fetching the ads again. One [Pydantic record](marketwise/report.py#L14-L35) supplies both JSON and Markdown.
 
-Where the user decides
-----------------------
+Human in the loop
+-----------------
 
-“Engineer in Texas” leaves the discipline and location open. A separate node calls `interrupt()` before retrieval. Flask submits the answers through `Command(resume=answers)` on the same thread. Intake sees the original request and the answers together. A clear request skips this step. Two unresolved rounds end the run.
+“Engineer in Texas” could mean a civil engineer in Houston or a software engineer in Austin. The graph calls `interrupt()` before fetching ads so the user can choose a discipline and city. An in-memory checkpoint saves the thread. Flask sends the answer back with [`Command(resume=answers)`](marketwise/web.py#L179-L199). Intake reads it alongside the original request. “Data analyst in London, UK” skips the pause.
 
-Where it can go wrong
----------------------
+Failure modes
+-------------
 
-One employer may advertise under several names. A short excerpt can omit a required skill or the pay period. A high count tells us how often something appeared in this sample. It says little about candidate supply. I use fewer than 10 supporting ads as a warning, 10 to 29 as partial evidence and 30 or more as a stronger signal. These thresholds are judgement calls.
+In [Dallas](samples/offline/dallas/brief.md), neither retry added a new ID. The brief flags the shortfall and withholds a salary band because only one ad matched. A rate limit stops further calls. If no matches survive review, the graph stops without predicting an outlook.
 
-The published examples use saved Adzuna responses and scripted decisions. Tests exercise the model interface with substitutes. A fresh hosted run remains unverified.
+I assign low confidence when fewer than 10 ads support a finding, medium for 10–29 and high for 30 or more. These cutoffs flag thin samples. Even a large sample says little about candidate supply. A truncated listing can also hide an hourly rate and distort the annual median.
 
-Next check
-----------
+What’s next
+-----------
 
-Run a clear Bangalore request and an ambiguous Texas request with a hosted model. Compare the selected ads and skills with a manual review, trace pay back to the listings, and record latency and token use. I would also save checkpoints across restarts so a user could return to an unfinished brief.
+The [published examples](samples/README.md) replay saved Adzuna listings with scripted decisions. The tests use substitutes for the model. I’d run “Data Analyst, Bangalore” and “Engineer, Texas” with a hosted model, check its selections against a manual review and record latency and token use.
