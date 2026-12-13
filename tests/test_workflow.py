@@ -159,6 +159,34 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(notes["median_pay"], "GBP 35,000")
         self.assertIn("Insufficient", state["brief"]["salary_band"])
 
+    def test_short_pay_periods_count_as_disclosures_only(self):
+        rates = [
+            ("£30 p/h", 30),
+            ("£30 ph", 30),
+            ("£30 p.h.", 30),
+            ("£30 / h", 30),
+            ("£200 a day", 200),
+            ("£200 per shift", 200),
+            ("£900 a week", 900),
+            ("£900 p.w.", 900),
+            ("£900/wk", 900),
+            ("£3,500 a month", 3500),
+            ("£3,500 pm", 3500),
+        ]
+        rows = [
+            {**advert(i), "description": rate, "salary_min": amount, "salary_max": amount}
+            for i, (rate, amount) in enumerate(rates)
+        ]
+        rows.append(
+            {**advert(len(rows)), "description": "Annual salary. Weekly meetings at 3 p.m."}
+        )
+        state, _, _ = self.execute(rows, target=len(rows))
+        brief = state["brief"]
+        self.assertEqual(brief["run_notes"]["pay_disclosures"], len(rows))
+        self.assertEqual(brief["run_notes"]["comparable_salaries"], 1)
+        self.assertEqual(brief["run_notes"]["median_pay"], "GBP 35,000")
+        self.assertIn("Insufficient", brief["salary_band"])
+
     def test_exclude_incomparable_salary(self):
         row = {"predicted": "0", "title": "Role", "text": "Pay per hour", "min": 20, "max": 25}
         for changes in [
