@@ -38,7 +38,7 @@ Open [Marketwise](http://127.0.0.1:8765/). Choose a hiring request and select **
 - **Engineer in Texas** pauses before the search. Choose a role and city, then select **Resume research**. Austin shows how a small salary sample affects confidence. Dallas demonstrates both retries.
 - **Data analyst in London, UK** goes straight to the brief. Open the evidence section to check the support for each finding.
 
-The sample table opens existing briefs directly. Use the request dropdown above it to run the graph.
+The table opens four saved briefs directly. Three come from different answers to the Texas question. The fourth covers London. Use the dropdown above the table to run the graph.
 
 Reading the numbers
 -------------------
@@ -47,8 +47,10 @@ Reading the numbers
 | --- | ---: | ---: | ---: | ---: |
 | Data analyst in London | 15 | 10 | GBP 48,408 | GBP 40,375–68,750 |
 | Software engineer in Austin | 25 | 2 | USD 152,000 | USD 133,500–170,500 |
+| Civil engineer in Houston | 5 | 0 | Unavailable | Unavailable |
+| Mechanical engineer in Dallas | 1 | 1 | USD 115,000 | Unavailable |
 
-The data was captured on 12 December 2026. Two salaries are too few to set a budget for Austin. Job ads also say little about the number of candidates available. Confidence measures the number of supporting ads in this sample.
+The data was captured on 12 December 2026. The Austin and Dallas samples are too small to set a pay budget. Job ads also say little about the number of candidates available. Confidence measures the number of supporting ads in this sample.
 
 How a request moves through the app
 -----------------------------------
