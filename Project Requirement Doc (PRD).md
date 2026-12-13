@@ -1,30 +1,40 @@
-Marketwise requirements
-=======================
+Marketwise requirements and acceptance checks
+=============================================
 
-A customer success manager needs to explain what employers are offering for a role in a particular market. The brief should be short enough to hand to a client and detailed enough to trace a number back to the ads behind it.
+A customer success manager needs to advise a hiring team on a job title, a salary band and the skills to mention first. A reader should be able to trace each finding to the job ads behind it.
 
 Scope
 -----
 
-Accept a hiring request with a role, location and any optional constraints. Ask one to three questions when those details leave the search ambiguous. Use the Adzuna listings API for evidence. Keep keys and the assessment PDF out of Git. Any paid service needs approval.
+The workflow accepts a role, a location and optional constraints. It covers India, the UK and the US, using one local currency per search. Job ads show hiring activity. They cannot tell us how many candidates are available or how long a hire will take.
 
-Build and acceptance checks
----------------------------
+A clear request should go straight to retrieval. A broad one should stop for one to three questions before using the jobs budget. The published examples demonstrate London and Texas with saved listings. An unfamiliar role at interview requires a connected model.
 
-| Phase | What should happen | Current evidence |
-| --- | --- | --- |
-| Intake and clarification | A clear request proceeds. An ambiguous one pauses, records the answers and resumes on the same thread. | London takes the direct route. The Texas request waits for a market selection. Tests cover blank answers, vague replies and old forms. |
-| Retrieval | Use a typed LangGraph state, bind the jobs tool to the model, deduplicate the results and broaden at most twice. | The graph and tool are implemented. Live Adzuna retrieval and the two routing decisions have been tested. The model decision has been tested with a stand-in. |
-| Analysis | Count relevant postings, recency, leading employers and skills. Report median pay, the middle 50% and disclosure coverage in a consistent currency and period. | Both samples include supporting IDs. Tests exercise mixed pay data, thin results, five pages of ads and provider failures. |
-| Brief | Produce JSON and Markdown from a Pydantic model. Include a summary, confidence and support for each insight, hiring recommendations, one outlook and run notes. | The browser exports both formats. Regression tests compare the saved examples with a new replay. |
-| Submission | Publish a public repo, README, safe environment template, two sample runs, one-page write-up and a 2–3 minute walkthrough. | The files are published. Both sample runs use scripted model decisions. Two live hosted-model runs are still needed to verify the full workflow. |
-
-Optional work
+Core workflow
 -------------
 
-The browser handles the clarification pause. Invalid model output has a bounded retry. Public deployment, a separate search-plan approval step, parallel review with LangGraph Send and long-term preference storage are still open.
+| Phase | Acceptance check | Evidence and gaps |
+| --- | --- | --- |
+| Intake | Typed state keeps the original request and the evolving plan. | Python `StateGraph` and `TypedDict` are in [graph.py](marketwise/graph.py). The model contract has been tested with a substitute. |
+| Clarification | Pause, persist the question and resume the same thread. Skip the pause for a clear request. | `interrupt()`, `InMemorySaver` and `Command(resume=...)` work through the web form. Tests cover vague replies, stale forms and expiry. |
+| Search | Offer a bound jobs tool, validate the plan, deduplicate and retry at most twice. | Both conditional edges and the LangChain tool are present. Saved Adzuna data and simulated responses exercise retrieval. A hosted model has yet to choose and execute a real query in this build. |
+| Analysis | Count demand, recency, employers and distinct skill mentions. Calculate comparable pay and disclosure. | Tests cover 205 ads, aliases, incomplete pay, missing results and provider failures. Model relevance and extraction accuracy still need a live comparison with human judgements. |
+| Brief | Produce a short summary, findings with confidence and counts, recommendations, one outlook and run notes in both formats. | Pydantic validates the output. Replays use calculated text. Tests cover changed figures, invalid summaries and an empty market. |
+| Delivery | A reviewer can clone the public repository, launch the app, read the write-up and watch the walkthrough. | The local demo works with the supplied examples. The two requested model runs and a fresh interview search remain open. |
 
-Latest verification scope
--------------------------
+Submission files
+----------------
 
-Live-mode code uses a bound jobs tool, model batch reviews and a structured final brief, with exact statistics checked in Python. Offline tests cover these contracts. The final acceptance checks require a verified hosted provider, two genuine sample runs, and a live assessment of output quality and latency. The published replay files are separately labelled under samples/offline.
+- [Setup and limitations](README.md) and [blank environment template](.env.example)
+- [Samples and provenance](samples/README.md), including the recorded questions and answers
+- [One-page write-up](WRITEUP.md) and [narrated walkthrough](walkthrough.mp4)
+
+Optional features
+-----------------
+
+The browser handles clarification. Malformed structured responses receive one retry. Checkpoints live in memory and batches run sequentially. Public hosting, a separate approval step for the plan, parallel review with LangGraph Send and preference storage across runs are outside this build.
+
+Release checks
+--------------
+
+Run the tests from a fresh Python 3.13 environment. Confirm that the keys, local tracker, job cache and private assessment stay outside Git. Before relying on the hosted workflow, run “Data Analyst, Bangalore” and “Engineer, Texas”, capture both exports and the clarification exchange, and compare them with the underlying ads. Record model cost, latency and token usage. Any paid service needs approval.
