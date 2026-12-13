@@ -6,7 +6,7 @@ import httpx
 from test_workflow import advert, mock_provider
 
 from marketwise.adzuna import jobs_tool
-from marketwise.examples import ANSWER
+from marketwise.examples import ANSWER, QUESTION
 from marketwise.web import SAMPLES, create_app
 
 
@@ -26,15 +26,41 @@ class WebTests(unittest.TestCase):
 
     def test_home_requires_explicit_offline_selection(self):
         page = self.client.get("/")
+        self.assertIn(b'<select id="scenario"', page.data)
         self.assertNotIn(b'<select id="market"', page.data)
         self.assertIn(b"Live research is unavailable", page.data)
         page = self.post("/start", scenario="ambiguous")
         self.assertIn(b'<select id="market"', page.data)
-        self.assertIn(b'<label for="market">Role and city</label>', page.data)
+        self.assertIn(b'<label for="market"', page.data)
+        self.assertIn(QUESTION.encode(), page.data)
         for city in [b"Austin", b"Houston", b"Dallas"]:
             self.assertIn(city, page.data)
         self.assertEqual(self.client.get("/brief.json").status_code, 404)
         self.assertIn(b"Download Markdown", self.post("/resume", version="1", answer0=ANSWER).data)
+
+    def test_saved_brief_keeps_paused_search_and_downloads_separate(self):
+        self.post("/start", scenario="ambiguous")
+        self.assertIn(b"London", self.client.get("/samples/clear").data)
+        data = self.client.get("/samples/clear/brief.json").json
+        self.assertEqual(data["run_notes"]["location"], "London")
+        self.assertEqual(self.client.get("/brief.json").status_code, 404)
+        self.post("/resume", version="1", answer0=ANSWER)
+        self.assertEqual(self.client.get("/brief.json").json["run_notes"]["location"], "Austin")
+        self.assertEqual(self.client.get("/samples/unknown").status_code, 404)
+
+    def test_old_download_link_cannot_return_a_new_brief(self):
+        self.post("/start", scenario="clear")
+        with self.client.session_transaction() as session:
+            old_run = session["run"]
+        self.post("/start", scenario="ambiguous")
+        self.post("/resume", version="1", answer0=ANSWER)
+        self.assertEqual(self.client.get(f"/brief.json?run={old_run}").status_code, 409)
+
+    def test_expired_run_cannot_resume(self):
+        self.post("/start", scenario="ambiguous")
+        with patch("marketwise.web.monotonic", return_value=float("inf")):
+            response = self.post("/resume", version="1", answer0=ANSWER)
+        self.assertEqual(response.status_code, 409)
 
     def test_clear_and_downloads(self):
         page = self.post("/start", scenario="clear")
