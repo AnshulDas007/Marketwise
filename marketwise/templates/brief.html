@@ -1,0 +1,54 @@
+{% set notes = brief.run_notes %}
+<article class="brief">
+  <div class="toolbar">
+    <a class="back title-4" href="/new">← New request</a>
+    <div class="actions">
+      {% for fmt, name in [('md', 'Markdown'), ('json', 'JSON')] %}
+        <a class="button-sm" href="{{ url_for('download', slug=sample, fmt=fmt) if sample else url_for('download', fmt=fmt, run=session.run) }}">Download {{ name }} <span aria-hidden="true">↓</span></a>
+      {% endfor %}
+    </div>
+  </div>
+  <p class="mode caption-3">{{ 'Offline test mode' if sample or run.slug != 'live' else 'Live research' }} · {{ notes.as_of[:10] }}</p>
+  <h1 class="heading-2">{{ brief.recommended_title }} in {{ notes.location }}</h1>
+  <p class="lead title-2">{{ brief.summary }}</p>
+  <dl class="metrics sheet">
+    <div><dt>Matching ads</dt><dd class="heading-4">{{ notes.postings_analysed }}</dd></div>
+    <div><dt>Pay disclosed</dt><dd class="heading-4">{{ notes.pay_disclosures }} of {{ notes.postings_analysed }}</dd></div>
+    <div><dt>Annual median</dt><dd class="heading-4">{{ notes.median_pay or 'Unavailable' }}</dd></div>
+  </dl>
+  {% for warning in notes.warnings %}<p class="alert">{{ warning }}</p>{% endfor %}
+  <div class="findings">
+    <section>
+      <h2 class="heading-6">Hiring outlook</h2>
+      <p><strong>{{ brief.hiring_outlook }}.</strong> {{ brief.outlook_reason }}</p>
+    </section>
+    <section>
+      <h2 class="heading-6">What to put in the job ad</h2>
+      <p>{{ brief.recommended_title }} · {{ brief.salary_band }}</p>
+      <p>{{ brief.priority_skills | map('skill_label') | join(' · ') or 'No skills confirmed in the sample.' }}</p>
+    </section>
+  </div>
+  <details>
+    <summary>Evidence and confidence</summary>
+    {% for finding in brief.insights %}
+      <div class="finding">
+        <span>{{ finding.finding }}</span>
+        <span class="caption-2">{{ finding.confidence }} confidence · n = {{ finding.support }}</span>
+      </div>
+    {% endfor %}
+    <p class="caption-2">The JSON download lists the posting IDs behind each finding and links to the source ads.</p>
+  </details>
+  <details>
+    <summary>Questions, answers and search history</summary>
+    <p>Original request: {{ notes.request }}</p>
+    {% for exchange in notes.clarifications %}
+      {% for question in exchange.questions %}
+        <p><strong>{{ question }}</strong><br>{{ exchange.answers[loop.index0] }}</p>
+      {% endfor %}
+    {% else %}<p>The request needed no clarification.</p>{% endfor %}
+    {% for search in notes.searches %}
+      <p>{{ search.title }} in {{ search.location }} · {{ search.days }} days · {{ search.returned }} results · {{ search.new_ids }} new IDs</p>
+    {% endfor %}
+    {% for note in notes.assumptions %}<p class="caption-2">{{ note }}</p>{% endfor %}
+  </details>
+</article>
