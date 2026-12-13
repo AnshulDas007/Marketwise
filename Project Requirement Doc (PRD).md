@@ -8,7 +8,7 @@ Scope
 
 The workflow accepts a role, a location and optional constraints. It covers India, the UK and the US, using one local currency per search. Job ads show hiring activity. They cannot tell us how many candidates are available or how long a hire will take.
 
-A clear request should go straight to retrieval. A broad one should stop for one to three questions before using the jobs budget. The published examples demonstrate London and Texas with saved listings. An unfamiliar role at interview requires a connected model.
+A clear request should go straight to retrieval. A broad one should stop for one to three questions before using the jobs budget. The hiring request menu should show “Engineer in Texas” and “Data analyst in London, UK”. The sample table should open the London brief and all three Texas outcomes directly. An unfamiliar role at interview requires a connected model.
 
 Core workflow
 -------------
