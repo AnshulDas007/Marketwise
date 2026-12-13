@@ -50,6 +50,8 @@ Reading the numbers
 | Civil engineer in Houston | 5 | 0 | Unavailable | Unavailable |
 | Mechanical engineer in Dallas | 1 | 1 | USD 115,000 | Unavailable |
 
+An ad that says “£30 p/h” counts towards pay disclosure. Its hourly rate stays out of the annual median and middle 50%. The calculation assumes a complete range is annual and in local currency unless the listing indicates a shorter pay period. A truncated ad can hide that detail.
+
 The data was captured on 12 December 2026. The Austin and Dallas samples are too small to set a pay budget. Job ads also say little about the number of candidates available. Confidence measures the number of supporting ads in this sample.
 
 How a request moves through the app
