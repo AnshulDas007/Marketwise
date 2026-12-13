@@ -12,8 +12,16 @@ from .graph import build_graph
 from .report import Brief
 
 
+def read_answer(question: str) -> str:
+    while True:
+        answer = input(question + " ").strip()
+        if 1 <= len(answer) <= 1000:
+            return answer
+        print("Enter between 1 and 1,000 characters.")
+
+
 def run(model: BaseChatModel, request: str, output: Path = Path("runs"), target: int = 25) -> Path:
-    """Print clarification questions and save the completed brief under output/<thread ID>."""
+    """Ask follow-up questions in the terminal and save both formats together."""
     if not 1 <= target <= 250:
         raise ValueError("Choose a target from 1 to 250 postings.")
     load_dotenv()
@@ -24,7 +32,7 @@ def run(model: BaseChatModel, request: str, output: Path = Path("runs"), target:
         state = graph.invoke({"request": request, "target": target}, config)
         while state.get("__interrupt__"):
             questions = state["__interrupt__"][0].value
-            answers = [input(question + " ").strip() for question in questions]
+            answers = [read_answer(question) for question in questions]
             state = graph.invoke(Command(resume=answers), config)
     if "brief" not in state:
         raise ValueError(" ".join(state["warnings"]))
