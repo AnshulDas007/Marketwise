@@ -1,54 +1,50 @@
-How Marketwise runs a search
-============================
+How Marketwise builds a brief
+==============================
 
-Flask starts one LangGraph thread for each hiring request. The browser keeps a signed session cookie with a run ID. Questions, answers and postings stay on the server.
+A search belongs to one LangGraph thread. Flask keeps a signed cookie with a run identifier and a form token. The graph holds the request and the listings in server memory.
 
 ```mermaid
 flowchart TD
-    A[Intake] -->|Clear| F[Fetch and review]
-    A -->|Needs detail| C[Ask the user]
-    C -->|Resume with answers| A
-    A -->|Still unclear after two rounds| S[Stop]
-    F -->|Too few matches and retries left| F
-    F -->|Enough matches or search finished| B[Build brief]
-    B --> JSON
-    B --> Markdown
+    A[Intake] -->|Clear| F[Choose a query, fetch ads and review new IDs]
+    A -->|Ambiguous| Q[Interrupt for clarification]
+    Q -->|Resume the same thread| A
+    A -->|Still unclear after two answers| S[Explain why the search stopped]
+    F -->|Too few matches and another window available| F
+    F -->|Target met, windows exhausted or retrieval stopped| B[Check evidence]
+    B -->|No matches| S
+    B -->|Matches| W[Calculate figures and validate the brief]
+    W -->|Invalid twice| S
+    W -->|Valid| R[Show brief and offer JSON and Markdown]
 ```
 
-What the graph remembers
-------------------------
+State at a checkpoint
+---------------------
 
-| Fields | Why they are there |
+| Field | Purpose |
 | --- | --- |
-| request, target | Keep the hiring manager’s original wording and the desired number of matches. |
-| plan, questions, history | Keep the role, location and alternative titles alongside the questions and answers that led to them. |
-| searches, seen | Record tool arguments and returned counts. Track IDs already reviewed so a wider search can reuse earlier work. |
-| accepted | Store the matching ads and their employer, pay, date, source and skills. |
-| warnings, stop | Explain shortfalls or provider failures and decide when to finish. |
-| mode, as_of, brief | Identify the data source and observation date, then keep the final Pydantic output for both downloads. |
+| `request` | Original wording, including seniority, work arrangement or other constraints. |
+| `plan` | Role, location, country, alternative titles and questions from intake. |
+| `questions`, `history` | Pending questions and the ordered pairs of questions and answers from previous rounds. |
+| `target` | Desired number of relevant ads. The model path defaults to 25. Saved searches use five. |
+| `searches` | Tool arguments, number returned and new IDs for each attempt. The length determines the next window. |
+| `seen`, `accepted` | IDs already encountered and a dictionary of matches keyed by ID. An ad that reappears in a wider search counts once. |
+| `warnings`, `stop` | Reasons to qualify the output or stop searching. A stopped search may still have a useful partial sample. |
+| `mode`, `as_of` | How the run obtained its data and the reference time for recency. Replays use the original capture time. |
+| `brief` | Validated report for the browser and both downloads. Absent during a pause or after a failed run. |
 
-Search and resume
------------------
+Follow a request
+----------------
 
-Clarification has its own node so resuming a thread can pick up the answer without repeating the previous model call. The web form includes the run ID and question version. A lock prevents two submissions from answering the same question twice.
+1. [Intake and routing](marketwise/graph.py). The model returns an `Intake` object. `after_intake` sends a complete plan to retrieval. If a detail could change the search, it routes to `clarify`. A missing role, location or supported market also triggers a question.
+2. [Answering](marketwise/web.py). The clarification node calls `interrupt(questions)`. Isolating this call prevents the previous model request from running again when the node restarts. Flask checks the form version and run ID under a lock, then invokes the graph with `Command(resume=answers)`. The node appends the exchange to history. Intake can now refine the plan.
+3. [Retrieval](marketwise/adzuna.py). `bind_tools` gives the model one search tool. It selects an allowed title and supplies the market, page count and window. The graph rejects calls outside the plan before dispatch. A local SQLite transaction lets concurrent identical searches share a download. This simple design can make unrelated cache misses wait. An unavailable cache stops retrieval to protect the request budget.
+4. [Review](marketwise/graph.py). The graph sends new titles and excerpts to the reviewer in groups of 12. It keeps relevant IDs from that batch, checks each proposed skill against the text and merges aliases such as Postgres and PostgreSQL. `after_search` looks at accepted IDs. A shortfall widens the window from 14 to 30 and then 90 days. A provider error stops the loop.
+5. [Evidence](marketwise/report.py). Demand uses unique IDs. Recency counts timestamps within seven days of observation. Employer names stay as recorded. Disclosure counts ads with a positive, non-estimated bound. The median and inclusive quartiles use midpoints of complete, ordered annual ranges. One salary can give a median. A band requires at least two. Each finding records its supporting IDs. Percentages use the whole sample as their denominator.
+6. [Output](marketwise/graph.py). The writer receives the calculated findings and returns a structured `Brief`. Python checks the title, pay, skills, source and findings, then attaches the original evidence and run notes. A failed validation gets one more attempt without another jobs request. Zero matches end the run without a hiring prediction.
 
-The fetch node checks each tool call against the plan before contacting Adzuna. It retrieves only new IDs for review in batches of 12. The usual target is 25 matches. The saved examples use five, which also demonstrates how a thin market behaves after both retries. Python calculates counts and pay statistics from the accepted records.
+What the replay exercises
+-------------------------
 
-Saved and live runs
--------------------
+[Recorded decisions](marketwise/examples.py) stand in for the model and the jobs service. They use title filters and a fixed skill list. The graph still handles both decisions, interrupts, retries and evidence calculations. The offline outlook uses a demand heuristic. Thirty matches across at least ten employer names trigger “Hard to fill”. Smaller samples receive “Competitive”. This assumption cannot measure candidate supply.
 
-The examples pair scripted decisions with captured listings. A Texas answer selects both a query and a title filter for that market. Recency uses the observation date stored with the data. The web app also accepts a hosted chat model and live Adzuna tool. That combination still needs a full live test.
-
-In-memory checkpoints keep local setup simple. Restarting the server loses unfinished runs. A shared deployment would need durable checkpoints or a single worker that retains each session.
-
-Code walkthrough for the interview
-----------------------------------
-
-1. Start in `marketwise/graph.py` at `State`. Follow `request`, `history`, `accepted` and `searches` through one run. Only node updates become checkpointed state.
-2. `intake` requests an `Intake` object from the supplied model. `after_intake` chooses `clarify`, `fetch` or the end of the run. A clear role and location are sufficient.
-3. `clarify` calls `interrupt(questions)`. In `marketwise/web.py`, `resume` checks the question version and run ID, then sends `Command(resume=answers)`. Follow that value back into the interrupted node. The next intake sees the question and its answer.
-4. `fetch` invokes the model with the Adzuna tool bound to it. Python validates the tool name and arguments before dispatch. A successful cached page costs no new Adzuna request. The review model sees fresh posting IDs in batches, and Python checks its skill mentions and normalises aliases such as Postgres.
-5. `after_search` checks the number of accepted IDs, the search window and any stop signal. A sparse sample can widen twice. A provider error ends retrieval with a warning.
-6. `write_brief` runs the exact calculations in `marketwise/report.py`. On the model path it requests `with_structured_output(Brief)`, checks the result against those facts, and attaches the original posting IDs, links and question history. A malformed or inconsistent brief gets one retry. Inspect the terminal warning if the second attempt fails.
-
-Offline test mode supplies its own scripted decisions and uses the calculated report directly. The hosted path has been tested with model doubles. A real service run is still outstanding.
+The [terminal runner](marketwise/runner.py) accepts an injected model and writes each completed run to its own directory. In the browser, choosing a published sample reads its JSON without replacing the active thread. Starting another request replaces the current run. Runs expire an hour after the last graph step. Restarting Flask discards in-memory checkpoints and the signing key. The separate jobs cache lasts up to 24 hours.
