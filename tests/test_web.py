@@ -6,7 +6,7 @@ import httpx
 from test_workflow import advert, mock_provider
 
 from marketwise.adzuna import jobs_tool
-from marketwise.examples import ANSWER, QUESTION
+from marketwise.examples import AMBIGUOUS, ANSWER, CLEAR, QUESTION
 from marketwise.web import SAMPLES, create_app
 
 
@@ -27,6 +27,9 @@ class WebTests(unittest.TestCase):
     def test_home_requires_explicit_offline_selection(self):
         page = self.client.get("/")
         self.assertIn(b'<select id="scenario"', page.data)
+        self.assertIn(f'<option value="clear">{CLEAR}</option>'.encode(), page.data)
+        self.assertIn(f'<option value="ambiguous">{AMBIGUOUS}</option>'.encode(), page.data)
+        self.assertNotIn(b"built-in method", page.data)
         self.assertNotIn(b'<select id="market"', page.data)
         self.assertIn(b"Live research is unavailable", page.data)
         page = self.post("/start", scenario="ambiguous")
@@ -100,6 +103,13 @@ class WebTests(unittest.TestCase):
                 self.assertEqual(brief["run_notes"]["clarifications"][0]["answers"], [answer])
                 self.assertEqual({s["location"] for s in brief["run_notes"]["searches"]}, {city})
                 self.assertGreater(len(brief["evidence"]), 0)
+                path = f"/samples/{city.lower()}"
+                self.assertIn(path.encode(), self.client.get("/new").data)
+                self.assertIn(title.encode(), self.client.get(path).data)
+                self.assertEqual(self.client.get(f"{path}/brief.json").json, brief)
+                self.assertEqual(
+                    self.client.get(f"{path}/brief.md").data, self.client.get("/brief.md").data
+                )
 
     def test_old_tab_cannot_resume_new_run(self):
         self.post("/start", scenario="ambiguous")
