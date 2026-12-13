@@ -8,13 +8,13 @@
     <div class="controls">
       <div class="choice">
         <select id="scenario" name="scenario" aria-describedby="mode-note" required>
-          <option value="ambiguous">{{ requests.ambiguous }}</option>
-          <option value="clear">{{ requests.clear }}</option>
+          <option value="ambiguous">{{ requests['ambiguous'] }}</option>
+          <option value="clear">{{ requests['clear'] }}</option>
         </select>
       </div>
       <button class="button-md">Start research {{ arrow() }}</button>
     </div>
-    <p class="caption-2" id="mode-note">This demo uses saved Adzuna listings and scripted decisions.</p>
+    <p class="caption-2" id="mode-note">Saved Adzuna listings · Scripted decisions</p>
   </form>
 {% endmacro %}
 <!doctype html>
@@ -38,7 +38,7 @@
       <a class="brand heading-5" href="/new">
         <img src="{{ url_for('static', filename='mark.svg') }}" alt="" width="36" height="32">Marketwise
       </a>
-      <a class="title-4" href="#method" data-method>How it works</a>
+      <a class="title-4 glass guide" href="#method" data-method>How it works</a>
       <a class="title-4 external" href="https://github.com/AnshulDas007/Marketwise/blob/main/WRITEUP.md" target="_blank" rel="noopener">Technical write-up <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
@@ -82,7 +82,7 @@
             {% for warning in state.warnings %}<p class="lead">{{ warning }}</p>{% endfor %}
           {% else %}
             <h1 class="heading-1" id="title">Talent market scout<span>.</span></h1>
-            <p class="lead title-2">See who’s hiring, what employers pay and which skills they ask for in a specific market.</p>
+            <p class="lead title-2">Compare employers, advertised salaries and the skills that come up most often in local job ads.</p>
             {% if live %}
               <form method="post" action="/start">
                 <input type="hidden" name="csrf" value="{{ session.csrf }}">
@@ -114,24 +114,24 @@
           {% for slug, item in saved.items() %}
           {% set notes = item.run_notes %}
           {% set percent = (notes.pay_disclosures / notes.postings_analysed * 100) | round | int %}
-          <a class="row entry title-4" aria-label="Open {{ item.recommended_title }} in {{ notes.location }}, {{ notes.postings_analysed }} matches, {{ percent }}% disclosed pay, annual median {{ notes.median_pay or 'unavailable' }}" href="{{ url_for('sample_brief', slug=slug) }}">
+          <a class="row entry title-4" aria-label="Open {{ item.recommended_title }} in {{ notes.location }}, {{ notes.postings_analysed }} {{ 'match' if notes.postings_analysed == 1 else 'matches' }}, {{ percent }}% disclosed pay, annual median {{ notes.median_pay or 'unavailable' }}" href="{{ url_for('sample_brief', slug=slug) }}">
             <span class="role body-1"><span class="document" aria-hidden="true"></span>{{ item.recommended_title }}</span>
             <span class="city">{{ notes.location }}</span>
-            <span class="matches">{{ notes.postings_analysed }} <span class="mobile">matches</span></span>
+            <span class="matches">{{ notes.postings_analysed }} <span class="mobile">{{ 'match' if notes.postings_analysed == 1 else 'matches' }}</span></span>
             <span class="share"><meter min="0" max="100" value="{{ percent }}" aria-label="Pay disclosed"></meter>{{ percent }}%</span>
             <span class="median">{{ notes.median_pay or 'Unavailable' }}</span>
             {{ arrow() }}
           </a>
           {% endfor %}
         </div>
-        <p class="caption-2">Medians use advertised salary midpoints. Austin’s estimate draws on just {{ saved.ambiguous.run_notes.comparable_salaries }} ads.</p>
+        <p class="caption-2">Annual medians use salary midpoints. Austin has two comparable salaries and Dallas has one.</p>
       </section>
       {% endif %}
     {% endif %}
     <details id="method">
       <summary class="title-3">How it works</summary>
       <div>
-        <p>Choose London to go straight to a data analyst brief. Choose Texas to answer a question about the role and city before the search starts.</p>
+        <p>Choose London to go straight to a data analyst brief. Texas pauses so you can choose software engineering in Austin, civil engineering in Houston or mechanical engineering in Dallas. The sample table opens all four briefs directly.</p>
         <p>Offline test mode replays recorded listings. The live workflow needs a hosted model and Adzuna access.{% if not live %} Live research is unavailable in this session.{% endif %}</p>
         <p>Each ad counts once by ID. The brief shows which employers and skills appear most often. Salary figures use the midpoint of each comparable annual range.</p>
         <p>Confidence depends on the number of supporting ads. Fewer than 10 gives low confidence, 10 to 29 gives medium and 30 or more gives high. Counts describe the sample, which can miss parts of the market.</p>
