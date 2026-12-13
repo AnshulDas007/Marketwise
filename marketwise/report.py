@@ -1,7 +1,7 @@
 import math
 import re
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from statistics import median, quantiles
 from typing import Literal
 
@@ -15,7 +15,7 @@ class Insight(BaseModel):
     finding: str
     confidence: Literal["Low", "Medium", "High"]
     posting_ids: list[str]
-    support: int
+    support: int = Field(ge=0)
 
 
 class Brief(BaseModel):
@@ -41,10 +41,11 @@ class Brief(BaseModel):
             "----------------------",
             "",
         ]
-        for finding in self.insights:
+        for insight in self.insights:
             lines.append(
-                f"- {finding.finding} ({finding.confidence.lower()} confidence, n={finding.support})"
+                f"- {insight.finding} ({insight.confidence.lower()} confidence, n={insight.support})"
             )
+        skills = ", ".join(skill_label(name) for name in self.priority_skills)
         lines.extend(
             [
                 "",
@@ -52,56 +53,95 @@ class Brief(BaseModel):
                 "----------------------",
                 "",
                 f"- Suggested title: {self.recommended_title}",
-                f"- Annual pay: {self.salary_band}",
-                f"- Skills to highlight: {', '.join(self.priority_skills) or 'Too little evidence'}",
+                f"- Salary band: {self.salary_band}",
+                f"- Skills to highlight: {skills or 'Too little evidence'}",
                 "",
                 f"Hiring outlook: {self.hiring_outlook}. {self.outlook_reason}",
                 "",
-                "About this search",
-                "-----------------",
+                "Search notes",
+                "------------",
                 "",
                 f"Request: {notes['request']}",
                 "",
                 notes["mode"],
-                f"\nObserved on {notes['as_of'][:10]}. Reviewed {notes['postings_analysed']} relevant postings.",
+                "",
+                f"Observation date: {notes['as_of'][:10]}",
+                "",
+                f"Relevant postings analysed: {notes['postings_analysed']}",
             ]
         )
         for exchange in notes["clarifications"]:
             for question, answer in zip(exchange["questions"], exchange["answers"]):
-                lines.extend(["", f"Question: {question}", f"\nAnswer: {answer}"])
+                lines.extend(["", f"Question: {question}", "", f"Answer: {answer}"])
         if not notes["clarifications"]:
-            lines.extend(["", "The role and location were clear. No follow-up was needed."])
+            lines.extend(["", "The request needed no clarification."])
+        lines.append("")
         for search in notes["searches"]:
             lines.append(
-                f"\n- {search['title']} in {search['location']}, last {search['days']} days: "
-                f"{search['returned']} returned, {search['new_ids']} new IDs."
+                f"- {search['title']} in {search['location']} over {search['days']} days: "
+                f"{search['returned']} results, {search['new_ids']} new IDs."
             )
-        lines.extend(["", *notes["warnings"], *notes["assumptions"], "", self.source])
-        return "\n".join(lines) + "\n"
+        for note in notes["warnings"] + notes["assumptions"]:
+            lines.extend(["", note])
+        return "\n".join([*lines, "", self.source, ""])
+
+
+def skill_label(name: str) -> str:
+    labels = {
+        "power bi": "Power BI",
+        "postgresql": "PostgreSQL",
+        "javascript": "JavaScript",
+        "typescript": "TypeScript",
+        "node.js": "Node.js",
+        "autocad": "AutoCAD",
+        "solidworks": "SolidWorks",
+        "civil 3d": "Civil 3D",
+        "matlab": "MATLAB",
+    }
+    if name in {"aws", "sql", "hvac", "fea", "pe", "api", "html", "css"}:
+        return name.upper()
+    return labels.get(name, name.capitalize())
+
+
+def positive_amount(raw: object) -> float | None:
+    if isinstance(raw, bool):
+        return None
+    try:
+        amount = float(raw)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return amount if amount > 0 and math.isfinite(amount) else None
 
 
 def midpoint(job: dict) -> float | None:
     if str(job.get("predicted")) != "0":
         return None
-    # Hourly and monthly amounts would skew the annual pay band.
+    # Exclude shorter pay periods without rejecting phrases like "weekly meetings".
     if re.search(
-        r"\b(hourly|daily|weekly|monthly|per (hour|day|week|month))\b|/\s*(?:hr|hour|day|week|month)\b",
+        r"\bhourly\b|\b(?:daily|weekly|monthly)\s+(?:pay|rate|salary|wage|compensation)\b"
+        r"|\b(?:paid|pay|salary|wage|rate)\s+(?:hourly|daily|weekly|monthly)\b"
+        r"|\bper\s+(?:hour|hr|day|week|month)\b|/\s*(?:hr|hour|day|week|month|mo)\b"
+        r"|\d\s*(?:hourly|daily|weekly|monthly|an hour|a day|a month)\b",
         job["title"] + " " + job["text"],
-        re.I,
+        re.IGNORECASE,
     ):
         return None
-    try:
-        low, high = float(job["min"]), float(job["max"])
-    except (TypeError, ValueError):
+    low, high = positive_amount(job.get("min")), positive_amount(job.get("max"))
+    if low is None or high is None or high < low:
         return None
-    if 0 < low <= high and math.isfinite(high):
-        return (low + high) / 2
-    return None
+    return low / 2 + high / 2
+
+
+def posting_count(count: int) -> str:
+    return f"{count} posting" if count == 1 else f"{count} postings"
 
 
 def report(state: dict) -> Brief:
     plan, jobs = state["plan"], state["accepted"]
     ids = list(jobs)
+    count = len(ids)
+    if not count:
+        raise ValueError("A hiring outlook requires at least one matching posting.")
     insights = []
 
     def add(finding: str, support: list[str]) -> None:
@@ -109,68 +149,75 @@ def report(state: dict) -> Brief:
         level = "High" if n >= 30 else "Medium" if n >= 10 else "Low"
         insights.append(Insight(finding=finding, posting_ids=support, support=n, confidence=level))
 
-    count = len(jobs)
-    add(f"{count} distinct postings matched the role.", ids)
+    add(f"{posting_count(count)} matched the role after removing duplicate IDs.", ids)
     recent = []
-    now = (
-        datetime.fromisoformat(state["as_of"]) if state.get("as_of") else datetime.now(timezone.utc)
-    )
+    now = datetime.fromisoformat(state["as_of"]) if state.get("as_of") else datetime.now(UTC)
     for key, job in jobs.items():
         try:
             posted = datetime.fromisoformat(job["created"])
             if now - timedelta(days=7) <= posted <= now:
                 recent.append(key)
         except (TypeError, ValueError):
-            pass
-    add(f"{len(recent)} postings dated within the past seven days.", recent)
+            continue
+    add(f"Ads posted in the past seven days: {len(recent)} of {count}.", recent)
     employers = Counter(job["company"] for job in jobs.values() if job["company"])
     for name, n in employers.most_common(3):
         add(
-            f"{name} appears on {n} postings.", [k for k, j in jobs.items() if j["company"] == name]
+            f"{name} appears in {posting_count(n)}.",
+            [key for key, job in jobs.items() if job["company"] == name],
         )
-    pay = {k: value for k, j in jobs.items() if (value := midpoint(j)) is not None}
+
     unit = CURRENCIES[plan["country"]]
-    band = "Insufficient comparable pay evidence"
     disclosed = [
-        k
-        for k, j in jobs.items()
-        if str(j["predicted"]) == "0"
-        and any(isinstance(x, (int, float)) and x > 0 for x in (j["min"], j["max"]))
+        key
+        for key, job in jobs.items()
+        if str(job["predicted"]) == "0"
+        and any(positive_amount(job[field]) for field in ("min", "max"))
     ]
-    if count:
-        add(
-            f"{len(disclosed)}/{count} ({len(disclosed) / count:.0%}) disclose employer-provided pay.",
-            ids,
-        )
-    coverage = f"{len(pay)}/{count}" if count else "0/0 (no sample)"
-    add(f"Comparable employer-provided annual pay coverage: {coverage}.", ids)
+    pay = {key: value for key, job in jobs.items() if (value := midpoint(job)) is not None}
+    add(
+        f"Employers disclosed pay in {len(disclosed)} of {posting_count(count)} ({len(disclosed) / count:.0%}).",
+        ids,
+    )
+    add(f"Comparable annual ranges: {len(pay)} of {posting_count(count)}.", ids)
+    band = "Insufficient comparable pay evidence"
+    median_pay = None
     if pay:
         values = list(pay.values())
-        add(f"Median annual advertised midpoint: {unit} {median(values):,.0f}.", list(pay))
+        median_pay = f"{unit} {median(values):,.0f}"
+        add(f"The median annual salary midpoint was {median_pay}.", list(pay))
         if len(values) >= 2:
             low, _, high = quantiles(values, n=4, method="inclusive")
             band = f"{unit} {low:,.0f}–{high:,.0f} annually"
-            add(f"Middle 50% of advertised midpoints: {band}.", list(pay))
+            add(f"The middle 50% of salary midpoints fell within {band}.", list(pay))
+
     skill_ids: dict[str, list[str]] = {}
     for key, job in jobs.items():
         for skill in sorted(set(job["skills"])):
             skill_ids.setdefault(skill, []).append(key)
     skills = sorted(skill_ids, key=lambda name: (-len(skill_ids[name]), name))[:5]
     for skill in skills:
-        add(f"{skill} appears in {len(skill_ids[skill])} postings.", skill_ids[skill])
-    outlook = "Hard to fill" if count >= 30 and len(employers) >= 10 else "Competitive"
+        mentions = skill_ids[skill]
+        add(f"{skill_label(skill)} appears in {posting_count(len(mentions))}.", mentions)
+
+    strong_demand = count >= 30 and len(employers) >= 10
+    outlook = "Hard to fill" if strong_demand else "Competitive"
     reason = (
-        "At least ten employers are recruiting across thirty or more relevant adverts."
-        if outlook == "Hard to fill"
-        else "These ads show employers are hiring. They tell us little about how many candidates are available."
+        "At least ten employers are recruiting across thirty or more ads."
+        if strong_demand
+        else "The sample shows open roles, but candidate availability is unknown."
     )
-    if not count:
-        reason = "Unrated in practice: no relevant postings were established. Competitive is the schema default."
-    if state["warnings"]:
-        reason += " Evidence is incomplete."
+    warnings = list(state["warnings"])
+    if 0 < len(pay) < 10:
+        warnings.append(
+            f"Only {posting_count(len(pay))} supplied comparable pay. "
+            "Check more listings before setting a salary."
+        )
     return Brief(
-        summary=f"The search found {count} postings matching {plan['title']} in {plan['location']}. "
-        f"{len(pay)} supplied comparable annual pay.",
+        summary=(
+            f"The search for “{plan['title']}” in {plan['location']} found {posting_count(count)}. "
+            f"Employers listed comparable annual pay in {len(pay)} of {posting_count(count)}."
+        ),
         insights=insights,
         recommended_title=plan["title"],
         salary_band=band,
@@ -183,13 +230,18 @@ def report(state: dict) -> Brief:
             "clarifications": state["history"],
             "searches": state["searches"],
             "postings_analysed": count,
-            "warnings": state["warnings"],
+            "location": plan["location"],
+            "target": state.get("target"),
+            "pay_disclosures": len(disclosed),
+            "comparable_salaries": len(pay),
+            "median_pay": median_pay,
+            "warnings": warnings,
             "as_of": now.isoformat(),
             "assumptions": [
-                "One country and local currency per brief.",
-                "Pay figures use the midpoint of advertised annual ranges. Hourly and estimated pay are excluded.",
-                "The outlook reflects demand in these postings. Candidate supply is unknown.",
+                f"The search uses local pay in {unit}. No currency conversion was applied.",
+                "Each annual range contributes its midpoint. Estimates and shorter pay periods are excluded.",
+                "The outlook uses demand in this sample. The ads provide no measure of candidate supply.",
             ],
         },
-        evidence={k: j["url"] for k, j in jobs.items()},
+        evidence={key: job["url"] for key, job in jobs.items()},
     )
