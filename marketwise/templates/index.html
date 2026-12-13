@@ -1,126 +1,147 @@
+{% macro arrow() -%}
+  <span aria-hidden="true" class="arrow">→</span>
+{%- endmacro %}
+{% macro offline_form() %}
+  <form action="/start" method="post">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <label class="body-4" for="scenario">Hiring request</label>
+    <div class="controls">
+      <div class="choice">
+        <select id="scenario" name="scenario" aria-describedby="mode-note" required>
+          <option value="ambiguous">{{ requests.ambiguous }}</option>
+          <option value="clear">{{ requests.clear }}</option>
+        </select>
+      </div>
+      <button class="button-md">Start research {{ arrow() }}</button>
+    </div>
+    <p class="caption-2" id="mode-note">This demo uses saved Adzuna listings and scripted decisions.</p>
+  </form>
+{% endmacro %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Marketwise · Talent market scout</title>
+  <title>{% if brief %}{{ brief.recommended_title }} in {{ brief.run_notes.location }}{% elif questions %}Clarify your request{% else %}Talent market scout{% endif %} | Marketwise</title>
+  <meta name="description" content="Compare hiring demand, advertised salaries and skills in job listings. Download the market brief and check its evidence.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#050506">
+  <link rel="icon" href="{{ url_for('static', filename='mark.svg') }}">
+  <link rel="preload" href="{{ url_for('static', filename='geist.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}">
+  <script defer src="{{ url_for('static', filename='workspace.js') }}"></script>
 </head>
 <body>
   <a class="skip" href="#workspace">Skip to workspace</a>
-  <header>
-    <nav class="wrap nav" aria-label="Main navigation">
-      <a class="brand" href="/">Marketwise<span>.</span></a>
-      <a href="https://github.com/AnshulDas007/Marketwise/blob/main/WRITEUP.md">Technical write-up ↗</a>
+  <header class="wrap">
+    <nav aria-label="Main">
+      <a class="brand heading-5" href="/new">
+        <img src="{{ url_for('static', filename='mark.svg') }}" alt="" width="36" height="32">Marketwise
+      </a>
+      <a class="title-4" href="#method" data-method>How it works</a>
+      <a class="title-4 external" href="https://github.com/AnshulDas007/Marketwise/blob/main/WRITEUP.md" target="_blank" rel="noopener">Technical write-up <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
-  <main id="workspace" class="wrap">
-    <div class="intro">
-      <h1>Talent market scout</h1>
-      <p>See who’s hiring, what employers pay and which skills turn up in job ads.</p>
-    </div>
-    {% if error %}<p role="alert" class="alert">{{ error }}</p>{% endif %}
-    <div class="grid">
-      <aside>
-        {% if live %}
-        <h2>New request</h2>
-        <form method="post" action="/start">
-          <input type="hidden" name="csrf" value="{{ session.csrf }}">
-          <input type="hidden" name="scenario" value="live">
-          <label for="req">Role and location</label>
-          <textarea id="req" name="request" required maxlength="2000"></textarea>
-          <button>Run live search</button>
-        </form>
-        {% endif %}
-        <h2>Offline test mode</h2>
-        <p class="small">These examples use saved Adzuna postings and scripted decisions.</p>
-        {% for slug, title in requests.items() %}
-        <form method="post" action="/start">
-          <input type="hidden" name="csrf" value="{{ session.csrf }}">
-          <button class="example" name="scenario" value="{{ slug }}">
-            <small>{{ 'Clear request' if slug == 'clear' else 'Needs clarification' }}</small>
-            <strong>{{ title }}</strong>
-          </button>
-        </form>
-        {% endfor %}
-      </aside>
-      <section class="panel">
-        {% if questions %}
-        {% if run.slug != "live" %}<p class="small">Offline test mode</p>{% endif %}
-        <h2>Clarify the request</h2>
-        <p class="request">“{{ state.request }}”</p>
-        <form method="post" action="/resume">
-          <input type="hidden" name="csrf" value="{{ session.csrf }}">
-          <input type="hidden" name="run_id" value="{{ session.run }}">
-          <input type="hidden" name="version" value="{{ run.version }}">
-          {% for question in questions %}
-            {% if run.slug == 'ambiguous' %}
-            <label for="market">Role and city</label>
-            <select id="market" name="answer0" required>
-              <option value="" disabled selected>Select a role and city</option>
-              {% for answer, market in markets.items() %}
-              <option value="{{ answer }}">{{ market[0] }} — {{ market[1] }}, Texas</option>
-              {% endfor %}
-            </select>
+  <main class="wrap" id="workspace">
+    {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+    {% if brief %}
+      {% include "brief.html" %}
+    {% else %}
+      <section class="hero" aria-labelledby="title">
+        <img class="globe" src="{{ url_for('static', filename='globe.png') }}" alt="" fetchpriority="high" width="1254" height="1254">
+        <div class="intro">
+          {% if run %}<a href="/new" class="back title-4">← New request</a>{% endif %}
+          <p class="mode caption-3">{{ 'Live research' if (run and run.slug == 'live') or (not run and live) else 'Offline test mode' }}</p>
+          {% if questions %}
+            <h1 class="heading-2" id="title">Clarify the request</h1>
+            <p class="lead title-2">“{{ state.request }}”</p>
+            <form method="post" action="/resume">
+              <input type="hidden" name="csrf" value="{{ session.csrf }}">
+              <input type="hidden" name="run_id" value="{{ session.run }}">
+              <input type="hidden" name="version" value="{{ run.version }}">
+              {% if run.slug == 'ambiguous' %}
+                <label for="market" class="body-1">{{ questions[0] }}</label>
+                <div class="choice">
+                  <select id="market" name="answer0" required>
+                    <option value="" disabled selected>Select a role and city</option>
+                    {% for answer, market in markets.items() %}
+                    <option value="{{ answer }}">{{ market[0] }} in {{ market[1] }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              {% else %}
+                {% for question in questions %}
+                  <label class="body-1" for="a{{ loop.index0 }}">{{ question }}</label>
+                  <input id="a{{ loop.index0 }}" name="answer{{ loop.index0 }}" maxlength="1000" required>
+                {% endfor %}
+              {% endif %}
+              <button class="button-md">Resume research {{ arrow() }}</button>
+            </form>
+          {% elif run %}
+            <h1 class="heading-2" id="title">Search stopped</h1>
+            {% for warning in state.warnings %}<p class="lead">{{ warning }}</p>{% endfor %}
+          {% else %}
+            <h1 class="heading-1" id="title">Talent market scout<span>.</span></h1>
+            <p class="lead title-2">See who’s hiring, what employers pay and which skills they ask for in a specific market.</p>
+            {% if live %}
+              <form method="post" action="/start">
+                <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                <input type="hidden" name="scenario" value="live">
+                <label class="body-4" for="req">Role, location and hiring requirements</label>
+                <textarea id="req" name="request" required minlength="3" maxlength="2000" placeholder="Data analyst in Bangalore">{{ request.form.get('request', '') }}</textarea>
+                <button class="button-md">Run live search {{ arrow() }}</button>
+              </form>
+              <details>
+                <summary>Offline test mode</summary>
+                {{ offline_form() }}
+              </details>
             {% else %}
-            <label for="a{{ loop.index0 }}">{{ question }}</label>
-            <input id="a{{ loop.index0 }}" name="answer{{ loop.index0 }}" maxlength="1000" required>
+              {{ offline_form() }}
             {% endif %}
-          {% endfor %}
-          <button>Resume research</button>
-        </form>
-        {% elif brief %}
-        {% if run.slug != "live" %}<p class="small">Offline test mode</p>{% endif %}
-        <h2>{{ brief.recommended_title }}</h2>
-        <p>{{ brief.summary }}</p>
-        <div class="metrics">
-          <div><small>Matching postings</small><strong>{{ brief.run_notes.postings_analysed }}</strong></div>
-          <div><small>Annual salary band</small><strong>{{ brief.salary_band }}</strong></div>
+          {% endif %}
+          <div class="loading" role="status" hidden>
+            <p>Checking your request…</p><i></i><i></i>
+          </div>
         </div>
-        <h3>Hiring outlook</h3>
-        <p><b>{{ brief.hiring_outlook }}.</b> {{ brief.outlook_reason }}</p>
-        {% if brief.priority_skills %}
-        <h3>Skills in the postings</h3>
-        <p>{{ brief.priority_skills|join(' · ') }}</p>
-        {% endif %}
-        {% for warning in brief.run_notes.warnings %}<p class="alert">{{ warning }}</p>{% endfor %}
-        <details>
-          <summary>Evidence and confidence</summary>
-          <ul>
-          {% for finding in brief.insights %}
-            <li>{{ finding.finding }} <small>{{ finding.confidence }} confidence · {{ finding.support }} postings</small></li>
-          {% endfor %}
-          </ul>
-        </details>
-        <details>
-          <summary>Questions, answers and search history</summary>
-          <p>{{ brief.run_notes.request }}</p>
-          {% for exchange in brief.run_notes.clarifications %}
-            {% for question in exchange.questions %}
-            <p><b>{{ question }}</b><br>{{ exchange.answers[loop.index0] }}</p>
-            {% endfor %}
-          {% else %}<p>No clarification needed.</p>{% endfor %}
-          {% for search in brief.run_notes.searches %}
-          <p>{{ search.title }} · {{ search.location }} · {{ search.days }} days · {{ search.returned }} returned</p>
-          {% endfor %}
-        </details>
-        <div class="actions">
-          <a href="/brief.md">Download Markdown</a><a href="/brief.json">Download JSON</a>
-        </div>
-        <small>Vacancies and pay from <a href="https://www.adzuna.co.uk/">The Adzuna API</a>.</small>
-        {% elif run %}
-        <h2>Search stopped</h2>
-        {% for warning in state.warnings %}<p>{{ warning }}</p>{% endfor %}
-        <p>Choose a request to try again.</p>
-        {% else %}
-        {% if live %}
-        <h2>Start a live brief</h2><p>Enter the role and location to search current postings.</p>
-        {% else %}
-        <h2>Live research is unavailable</h2><p>No hosted model is connected. Select an offline test to explore a saved search.</p>
-        {% endif %}
-        {% endif %}
       </section>
-    </div>
+      {% if not run %}
+      <section class="library" aria-labelledby="samples">
+        <h2 id="samples" class="heading-5">Sample briefs</h2>
+        <div class="sheet">
+          <div class="row labels caption-4" aria-hidden="true">
+            <span>Role</span><span>Location</span><span>Matching ads</span><span>Pay disclosed</span><span>Annual median</span>
+          </div>
+          {% for slug, item in saved.items() %}
+          {% set notes = item.run_notes %}
+          {% set percent = (notes.pay_disclosures / notes.postings_analysed * 100) | round | int %}
+          <a class="row entry title-4" aria-label="Open {{ item.recommended_title }} in {{ notes.location }}, {{ notes.postings_analysed }} matches, {{ percent }}% disclosed pay, annual median {{ notes.median_pay or 'unavailable' }}" href="{{ url_for('sample_brief', slug=slug) }}">
+            <span class="role body-1"><span class="document" aria-hidden="true"></span>{{ item.recommended_title }}</span>
+            <span class="city">{{ notes.location }}</span>
+            <span class="matches">{{ notes.postings_analysed }} <span class="mobile">matches</span></span>
+            <span class="share"><meter min="0" max="100" value="{{ percent }}" aria-label="Pay disclosed"></meter>{{ percent }}%</span>
+            <span class="median">{{ notes.median_pay or 'Unavailable' }}</span>
+            {{ arrow() }}
+          </a>
+          {% endfor %}
+        </div>
+        <p class="caption-2">Medians use advertised salary midpoints. Austin’s estimate draws on just {{ saved.ambiguous.run_notes.comparable_salaries }} ads.</p>
+      </section>
+      {% endif %}
+    {% endif %}
+    <details id="method">
+      <summary class="title-3">How it works</summary>
+      <div>
+        <p>Choose London to go straight to a data analyst brief. Choose Texas to answer a question about the role and city before the search starts.</p>
+        <p>Offline test mode replays recorded listings. The live workflow needs a hosted model and Adzuna access.{% if not live %} Live research is unavailable in this session.{% endif %}</p>
+        <p>Each ad counts once by ID. The brief shows which employers and skills appear most often. Salary figures use the midpoint of each comparable annual range.</p>
+        <p>Confidence depends on the number of supporting ads. Fewer than 10 gives low confidence, 10 to 29 gives medium and 30 or more gives high. Counts describe the sample, which can miss parts of the market.</p>
+      </div>
+    </details>
   </main>
+  <footer class="wrap caption-2">
+    <span>Job listings from <a href="https://www.adzuna.co.uk/">The Adzuna API</a></span>
+    <a class="footer-writeup" href="https://github.com/AnshulDas007/Marketwise/blob/main/WRITEUP.md">Technical write-up ↗</a>
+    <a href="https://github.com/AnshulDas007/Marketwise" target="_blank" rel="noopener">GitHub ↗</a>
+  </footer>
 </body>
 </html>
