@@ -56,6 +56,27 @@ class CacheTests(unittest.TestCase):
             fetch(QUERY)
             self.assertEqual(len(calls), 2)
 
+    def test_bad_metadata_does_not_discard_a_page(self):
+        rows = [
+            {
+                "id": "1",
+                "title": "Analyst",
+                "company": {"display_name": ["bad"]},
+                "redirect_url": "https://[broken",
+            },
+            {"id": "2", "title": "Analyst"},
+        ]
+
+        def reply(request):
+            return httpx.Response(200, json={"results": rows})
+
+        with httpx.Client(transport=httpx.MockTransport(reply)) as client:
+            page = jobs_tool(client, cache_path=None).invoke(QUERY)
+        self.assertIsNone(page["error"])
+        self.assertEqual(len(page["jobs"]), 2)
+        self.assertIsNone(page["jobs"][0]["company"])
+        self.assertIsNone(page["jobs"][0]["url"])
+
     def test_partial_search_only_retries_missing_page(self):
         with TemporaryDirectory() as folder:
             calls = []
