@@ -1,48 +1,52 @@
 # Data analyst market brief
 
-The search found 15 postings matching Data analyst in London. 10 supplied comparable annual pay.
+The search for “Data analyst” in London found 15 postings. Employers listed comparable annual pay in 10 of 15 postings.
 
 What the postings show
 ----------------------
 
-- 15 distinct postings matched the role. (medium confidence, n=15)
-- 15 postings dated within the past seven days. (medium confidence, n=15)
-- Profectus Recruitment appears on 1 postings. (low confidence, n=1)
-- Communitas Clinics appears on 1 postings. (low confidence, n=1)
-- Motorway appears on 1 postings. (low confidence, n=1)
-- 10/15 (67%) disclose employer-provided pay. (medium confidence, n=15)
-- Comparable employer-provided annual pay coverage: 10/15. (medium confidence, n=15)
-- Median annual advertised midpoint: GBP 48,408. (medium confidence, n=10)
-- Middle 50% of advertised midpoints: GBP 40,375–68,750 annually. (medium confidence, n=10)
-- excel appears in 3 postings. (low confidence, n=3)
-- sql appears in 3 postings. (low confidence, n=3)
-- power bi appears in 1 postings. (low confidence, n=1)
-- python appears in 1 postings. (low confidence, n=1)
+- 15 postings matched the role after removing duplicate IDs. (medium confidence, n=15)
+- Ads posted in the past seven days: 15 of 15. (medium confidence, n=15)
+- Profectus Recruitment appears in 1 posting. (low confidence, n=1)
+- Communitas Clinics appears in 1 posting. (low confidence, n=1)
+- Motorway appears in 1 posting. (low confidence, n=1)
+- Employers disclosed pay in 10 of 15 postings (67%). (medium confidence, n=15)
+- Comparable annual ranges: 10 of 15 postings. (medium confidence, n=15)
+- The median annual salary midpoint was GBP 48,408. (medium confidence, n=10)
+- The middle 50% of salary midpoints fell within GBP 40,375–68,750 annually. (medium confidence, n=10)
+- Excel appears in 3 postings. (low confidence, n=3)
+- SQL appears in 3 postings. (low confidence, n=3)
+- Power BI appears in 1 posting. (low confidence, n=1)
+- Python appears in 1 posting. (low confidence, n=1)
 
 Hiring recommendations
 ----------------------
 
 - Suggested title: Data analyst
-- Annual pay: GBP 40,375–68,750 annually
-- Skills to highlight: excel, sql, power bi, python
+- Salary band: GBP 40,375–68,750 annually
+- Skills to highlight: Excel, SQL, Power BI, Python
 
-Hiring outlook: Competitive. These ads show employers are hiring. They tell us little about how many candidates are available.
+Hiring outlook: Competitive. The sample shows open roles, but candidate availability is unknown.
 
-About this search
------------------
+Search notes
+------------
 
 Request: Data analyst in London, UK
 
-Guided example with scripted model decisions and saved Adzuna search data
+Offline test mode. This run uses saved Adzuna listings and scripted decisions.
 
-Observed on 2026-12-12. Reviewed 15 relevant postings.
+Observation date: 2026-12-12
 
-The role and location were clear. No follow-up was needed.
+Relevant postings analysed: 15
 
-- Data analyst in London, last 14 days: 50 returned, 50 new IDs.
+The request needed no clarification.
 
-One country and local currency per brief.
-Pay figures use the midpoint of advertised annual ranges. Hourly and estimated pay are excluded.
-The outlook reflects demand in these postings. Candidate supply is unknown.
+- Data analyst in London over 14 days: 50 results, 50 new IDs.
+
+The search uses local pay in GBP. No currency conversion was applied.
+
+Each annual range contributes its midpoint. Estimates and shorter pay periods are excluded.
+
+The outlook uses demand in this sample. The ads provide no measure of candidate supply.
 
 The Adzuna API — https://www.adzuna.co.uk/
