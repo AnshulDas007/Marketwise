@@ -12,7 +12,7 @@ CLEAR = "Data analyst in London, UK"
 AMBIGUOUS = "Engineer in Texas"
 QUESTION = "Which engineering specialty and city should the search cover?"
 ANSWER = "Software engineering in Austin, Texas"
-# Each answer maps to a separate Adzuna capture and title filter.
+
 TEXAS_MARKETS = {
     ANSWER: ("Software engineer", "Austin", r"software (engineer|develop)"),
     "Civil engineering in Houston, Texas": (
@@ -52,10 +52,12 @@ SKILLS = (
     "FEA",
     "PE",
 )
-EXAMPLE_MODE = "Guided example with scripted model decisions and saved Adzuna search data"
+EXAMPLE_MODE = "Offline test mode. This run uses saved Adzuna listings and scripted decisions."
 
 
 class ExampleDecisions:
+    """Replay the two recorded requests without a model or network access."""
+
     def with_structured_output(self, schema):
         if schema is Intake:
 
@@ -87,7 +89,7 @@ class ExampleDecisions:
 
             return RunnableLambda(intake)
         if schema is not Review:
-            raise ValueError("Unknown example output schema.")
+            raise ValueError("This replay only supports intake and posting review.")
 
         def review(messages):
             request, history, rows = json.loads(messages[-1][1])
@@ -98,11 +100,13 @@ class ExampleDecisions:
             )
             matches = []
             for row in rows:
-                if re.search(pattern, row["title"], re.I):
+                if re.search(pattern, row["title"], re.IGNORECASE):
                     skills = [
                         s
                         for s in SKILLS
-                        if re.search(r"(?<!\w)" + re.escape(s) + r"(?!\w)", row["text"], re.I)
+                        if re.search(
+                            r"(?<!\w)" + re.escape(s) + r"(?!\w)", row["text"], re.IGNORECASE
+                        )
                     ]
                     matches.append(Match(id=row["id"], skills=skills))
             return Review(matches=matches)
@@ -124,11 +128,15 @@ class ExampleDecisions:
 def recorded_tool(snapshot: dict):
     @tool(args_schema=Search)
     def search_jobs(title: str, location: str, country: str, days: int, pages: int = 1) -> dict:
-        """Read the exact saved result for a guided example query."""
+        """Return the recorded page for this title, location and search window."""
         for item in snapshot["responses"]:
-            if item["query"] == dict(
-                title=title, location=location, country=country, days=days, pages=pages
-            ):
+            if item["query"] == {
+                "title": title,
+                "location": location,
+                "country": country,
+                "days": days,
+                "pages": pages,
+            }:
                 return {
                     "jobs": item["jobs"],
                     "error": None,
