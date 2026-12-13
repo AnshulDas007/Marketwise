@@ -1,8 +1,8 @@
 {
-  "summary": "The search found 25 postings matching Software engineer in Austin. 2 supplied comparable annual pay.",
+  "summary": "The search for “Software engineer” in Austin found 25 postings. Employers listed comparable annual pay in 2 of 25 postings.",
   "insights": [
     {
-      "finding": "25 distinct postings matched the role.",
+      "finding": "25 postings matched the role after removing duplicate IDs.",
       "confidence": "Medium",
       "posting_ids": [
         "6000673483",
@@ -34,7 +34,7 @@
       "support": 25
     },
     {
-      "finding": "25 postings dated within the past seven days.",
+      "finding": "Ads posted in the past seven days: 25 of 25.",
       "confidence": "Medium",
       "posting_ids": [
         "6000673483",
@@ -66,7 +66,7 @@
       "support": 25
     },
     {
-      "finding": "Oracle appears on 10 postings.",
+      "finding": "Oracle appears in 10 postings.",
       "confidence": "Medium",
       "posting_ids": [
         "5999928911",
@@ -83,7 +83,7 @@
       "support": 10
     },
     {
-      "finding": "Oracle Corporation appears on 3 postings.",
+      "finding": "Oracle Corporation appears in 3 postings.",
       "confidence": "Low",
       "posting_ids": [
         "6000390937",
@@ -93,7 +93,7 @@
       "support": 3
     },
     {
-      "finding": "Maximus appears on 2 postings.",
+      "finding": "Maximus appears in 2 postings.",
       "confidence": "Low",
       "posting_ids": [
         "5999925945",
@@ -102,7 +102,7 @@
       "support": 2
     },
     {
-      "finding": "2/25 (8%) disclose employer-provided pay.",
+      "finding": "Employers disclosed pay in 2 of 25 postings (8%).",
       "confidence": "Medium",
       "posting_ids": [
         "6000673483",
@@ -134,7 +134,7 @@
       "support": 25
     },
     {
-      "finding": "Comparable employer-provided annual pay coverage: 2/25.",
+      "finding": "Comparable annual ranges: 2 of 25 postings.",
       "confidence": "Medium",
       "posting_ids": [
         "6000673483",
@@ -166,7 +166,7 @@
       "support": 25
     },
     {
-      "finding": "Median annual advertised midpoint: USD 152,000.",
+      "finding": "The median annual salary midpoint was USD 152,000.",
       "confidence": "Low",
       "posting_ids": [
         "6000673483",
@@ -175,7 +175,7 @@
       "support": 2
     },
     {
-      "finding": "Middle 50% of advertised midpoints: USD 133,500\u2013170,500 annually.",
+      "finding": "The middle 50% of salary midpoints fell within USD 133,500–170,500 annually.",
       "confidence": "Low",
       "posting_ids": [
         "6000673483",
@@ -184,7 +184,7 @@
       "support": 2
     },
     {
-      "finding": "sql appears in 2 postings.",
+      "finding": "SQL appears in 2 postings.",
       "confidence": "Low",
       "posting_ids": [
         "6000450672",
@@ -193,7 +193,7 @@
       "support": 2
     },
     {
-      "finding": "aws appears in 1 postings.",
+      "finding": "AWS appears in 1 posting.",
       "confidence": "Low",
       "posting_ids": [
         "6000646528"
@@ -201,7 +201,7 @@
       "support": 1
     },
     {
-      "finding": "java appears in 1 postings.",
+      "finding": "Java appears in 1 posting.",
       "confidence": "Low",
       "posting_ids": [
         "5999928661"
@@ -209,7 +209,7 @@
       "support": 1
     },
     {
-      "finding": "python appears in 1 postings.",
+      "finding": "Python appears in 1 posting.",
       "confidence": "Low",
       "posting_ids": [
         "5999928661"
@@ -218,7 +218,7 @@
     }
   ],
   "recommended_title": "Software engineer",
-  "salary_band": "USD 133,500\u2013170,500 annually",
+  "salary_band": "USD 133,500–170,500 annually",
   "priority_skills": [
     "sql",
     "aws",
@@ -226,9 +226,9 @@
     "python"
   ],
   "hiring_outlook": "Competitive",
-  "outlook_reason": "These ads show employers are hiring. They tell us little about how many candidates are available.",
+  "outlook_reason": "The sample shows open roles, but candidate availability is unknown.",
   "run_notes": {
-    "mode": "Guided example with scripted model decisions and saved Adzuna search data",
+    "mode": "Offline test mode. This run uses saved Adzuna listings and scripted decisions.",
     "request": "Engineer in Texas",
     "clarifications": [
       {
@@ -252,12 +252,19 @@
       }
     ],
     "postings_analysed": 25,
-    "warnings": [],
+    "location": "Austin",
+    "target": 5,
+    "pay_disclosures": 2,
+    "comparable_salaries": 2,
+    "median_pay": "USD 152,000",
+    "warnings": [
+      "Only 2 postings supplied comparable pay. Check more listings before setting a salary."
+    ],
     "as_of": "2026-12-12T06:37:29.544632+00:00",
     "assumptions": [
-      "One country and local currency per brief.",
-      "Pay figures use the midpoint of advertised annual ranges. Hourly and estimated pay are excluded.",
-      "The outlook reflects demand in these postings. Candidate supply is unknown."
+      "The search uses local pay in USD. No currency conversion was applied.",
+      "Each annual range contributes its midpoint. Estimates and shorter pay periods are excluded.",
+      "The outlook uses demand in this sample. The ads provide no measure of candidate supply."
     ]
   },
   "evidence": {
@@ -287,5 +294,5 @@
     "5999906028": "https://www.adzuna.com/details/5999906028",
     "5999905957": "https://www.adzuna.com/details/5999905957"
   },
-  "source": "The Adzuna API \u2014 https://www.adzuna.co.uk/"
+  "source": "The Adzuna API — https://www.adzuna.co.uk/"
 }
