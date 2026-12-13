@@ -55,7 +55,7 @@ class FailureTests(unittest.TestCase):
                 writer = model.with_structured_output(Brief)
                 write = writer.invoke.side_effect
 
-                def draft(messages):
+                def draft(messages, write=write, writer=writer, recover=recover):
                     brief = write(messages)
                     if writer.invoke.call_count == 1:
                         return brief.model_copy(update={"salary_band": "unsupported pay"})
@@ -76,6 +76,22 @@ class FailureTests(unittest.TestCase):
                         "The model could not produce a validated brief.", state["warnings"]
                     )
 
+    def test_invalid_summary_retries(self):
+        model, _ = mock_provider()
+        writer = model.with_structured_output(Brief)
+        write = writer.invoke.side_effect
+
+        def draft(messages):
+            result = write(messages)
+            if writer.invoke.call_count == 1:
+                return result.model_copy(update={"summary": "Data analyst in London."})
+            return result
+
+        writer.invoke.side_effect = draft
+        state = self.execute(model, lambda r: httpx.Response(200, json={"results": [advert(1)]}))
+        self.assertIn("brief", state)
+        self.assertEqual(writer.invoke.call_count, 2)
+
     def test_timeout_or_bad_payload_ends_search(self):
         def timeout(request):
             raise httpx.ReadTimeout("simulated")
@@ -84,5 +100,5 @@ class FailureTests(unittest.TestCase):
             model, _ = mock_provider()
             state = self.execute(model, handler)
             self.assertEqual(len(state["searches"]), 1)
-            self.assertEqual(len(state["brief"]["evidence"]), 0)
+            self.assertNotIn("brief", state)
             self.assertIn("Adzuna request failed", str(state["warnings"]))
