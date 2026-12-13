@@ -59,7 +59,7 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
     app.add_template_filter(skill_label)
     saved = {
         slug: Brief.model_validate_json((SAMPLES / slug / "brief.json").read_bytes())
-        for slug in SCENARIOS
+        for slug in ("clear", "ambiguous", "houston", "dallas")
     }
 
     def current_run():
