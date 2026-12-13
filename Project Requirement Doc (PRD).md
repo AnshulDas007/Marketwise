@@ -18,9 +18,9 @@ Core workflow
 | Intake | Typed state keeps the original request and the evolving plan. | Python `StateGraph` and `TypedDict` are in [graph.py](marketwise/graph.py). The model contract has been tested with a substitute. |
 | Clarification | Pause, persist the question and resume the same thread. Skip the pause for a clear request. | `interrupt()`, `InMemorySaver` and `Command(resume=...)` work through the web form. Tests cover vague replies, stale forms and expiry. |
 | Search | Offer a bound jobs tool, validate the plan, deduplicate and retry at most twice. | Both conditional edges and the LangChain tool are present. Saved Adzuna data and simulated responses exercise retrieval. A hosted model has yet to choose and execute a real query in this build. |
-| Analysis | Count demand, recency, employers and distinct skill mentions. Calculate comparable pay and disclosure. | Tests cover 205 ads, aliases, incomplete pay, missing results and provider failures. Model relevance and extraction accuracy still need a live comparison with human judgements. |
+| Analysis | Count demand, recency, employers and distinct skill mentions. Calculate comparable pay and disclosure. | Tests cover 205 ads, aliases, incomplete pay, missing results and provider failures. An ad with a short-term rate counts towards disclosure and stays out of annual pay statistics. Model relevance and extraction accuracy still need a live comparison with human judgements. |
 | Brief | Produce a short summary, findings with confidence and counts, recommendations, one outlook and run notes in both formats. | Pydantic validates the output. Replays use calculated text. Tests cover changed figures, invalid summaries and an empty market. |
-| Delivery | A reviewer can clone the public repository, launch the app, read the write-up and watch the walkthrough. | The local demo works with the supplied examples. The two requested model runs and a fresh interview search remain open. |
+| Delivery | A reviewer can clone the public repository, launch the app, read the write-up and watch the walkthrough. | All four replays match the published JSON and Markdown. The default app rejects a new role and location. The two requested model runs and a fresh interview search remain open. |
 
 Submission files
 ----------------
