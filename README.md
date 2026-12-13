@@ -1,19 +1,21 @@
 Marketwise
 ==========
 
-Marketwise turns a hiring request into a brief about demand, pay and skills. It uses Flask for the browser, LangGraph for clarification and routing, and the Adzuna listings API for job data.
+Marketwise turns a hiring request into a short brief on hiring demand, advertised pay and skills. Each finding lists how many ads support it. Download the Markdown for a client or use the JSON to trace a figure to the original postings.
+
+The app starts in **offline test mode**. It replays saved Adzuna listings with scripted decisions. You can try the clarification step and download both formats without an API key. A hosted model still needs to be connected before the app can research an unfamiliar role.
+
+[Watch the walkthrough](walkthrough.mp4) · [Read the one-page write-up](WRITEUP.md) · [Inspect the samples](samples/README.md)
 
 Run locally
 -----------
 
-Install Python 3.13 and Git. From a terminal, clone the project and enter its directory.
+Install Git and Python 3.13, then open a terminal.
 
 ```sh
 git clone https://github.com/AnshulDas007/Marketwise.git
 cd Marketwise
 ```
-
-Choose the commands for your system. They run Python from the project’s virtual environment, so you can skip activation.
 
 **macOS and Linux**
 
@@ -31,19 +33,34 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m marketwise.web
 ```
 
-Open [Marketwise](http://127.0.0.1:8765/). The startup command serves the interface with live research marked unavailable until a hosted model is supplied. To try the workflow without credentials, select a request under Offline test mode. Texas asks you to choose a specialty and city. London opens its saved brief directly.
+Open [Marketwise](http://127.0.0.1:8765/). Choose a hiring request and select **Start research**.
 
-Live research and offline tests
--------------------------------
+- **Engineer in Texas** pauses before the search. Choose a role and city, then select **Resume research**. Austin shows how a small salary sample affects confidence. Dallas demonstrates both retries.
+- **Data analyst in London, UK** goes straight to the brief. Open the evidence section to check the support for each finding.
 
-The live graph accepts a LangChain chat model through `marketwise.web.create_app(model)` or `marketwise.runner.run(model, request)`. It calls the model for intake, tool arguments, posting review and the final structured brief. Python calculates salary statistics, pay disclosure and support counts and checks the model’s returned figures. A hosted provider still needs to be connected and tested. The checkout includes no verified Gemini integration or live model-backed samples.
+The sample table opens existing briefs directly. Use the request dropdown above it to run the graph.
 
-Fresh Adzuna retrieval needs the two variables from `.env.example` set in the ignored local `.env`. Successful pages are cached in `.cache/adzuna.sqlite3` for 24 hours. The cache key includes the market, query, window and page. A failed page can be retried while previously downloaded pages remain available. [Adzuna API terms](https://developer.adzuna.com/docs/terms_of_service)
+Reading the numbers
+-------------------
 
-The recordings in [samples/offline](samples/offline/) use real Adzuna postings and scripted decisions. The London recording has 15 matches. The Austin recording has 25, but only two ads supply comparable annual salaries. Neither recording establishes how well a hosted model performs.
+| Saved search | Matching ads | Comparable annual salaries | Median midpoint | Middle 50% |
+| --- | ---: | ---: | ---: | ---: |
+| Data analyst in London | 15 | 10 | GBP 48,408 | GBP 40,375–68,750 |
+| Software engineer in Austin | 25 | 2 | USD 152,000 | USD 133,500–170,500 |
 
-Run the tests
--------------
+The data was captured on 12 December 2026. Two salaries are too few to set a budget for Austin. Job ads also say little about the number of candidates available. Confidence measures the number of supporting ads in this sample.
+
+How a request moves through the app
+-----------------------------------
+
+Flask starts a LangGraph thread. The graph decides whether to ask for details and whether to widen the search. It reviews new IDs in batches of 12. Python calculates the counts and salary statistics. A single Pydantic record supplies the web view and both downloads.
+
+The model path accepts a LangChain chat model through `marketwise.web.create_app(model)` or `marketwise.runner.run(model, request)`. The model handles intake, tool calls, review and structured writing. See how the code validates each step in the [graph walkthrough](<Project Architecture.md>).
+
+A fresh search also requires `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` in a local `.env`. Use [.env.example](.env.example) for the variable names. Supplying job credentials alone leaves the app in offline mode. The jobs tool caches successful pages for 24 hours in `.cache/adzuna.sqlite3`. Wider searches can consume additional API requests. [Adzuna terms](https://developer.adzuna.com/docs/terms_of_service)
+
+Verification
+------------
 
 Open a second terminal in the project directory.
 
@@ -61,11 +78,9 @@ Open a second terminal in the project directory.
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-Tests use model doubles and simulated HTTP responses. They cover both graph routes, checkpoint resume, pay exclusions, malformed output, disk caching and a 205-posting search. The health check is `/health`. Restarting the Flask process clears unfinished threads. A public deployment would need a production web server and durable checkpoints.
+Tests use simulated HTTP responses, model substitutes and recorded listings. They cover a search with 205 ads, invalid responses, partial results, empty markets, cache reuse, stale forms and downloads. The [walkthrough](walkthrough.mp4) uses synthetic narration and shows the offline workflow alongside the Python code.
 
-Project files
--------------
+Operating limits
+----------------
 
-- [Sample status](samples/README.md) and [one-page write-up](WRITEUP.md)
-- [Graph walkthrough and state fields](<Project Architecture.md>) and [assessment checklist](<Project Requirement Doc (PRD).md>)
-- [Earlier video of the offline workflow](walkthrough.mp4), with synthetic narration
+The current setup runs locally. [Health status](http://127.0.0.1:8765/health) reports whether a model was supplied. A restart clears unfinished threads. Public hosting would require a production server, shared checkpoints and controls on API spend. Hosted model quality, latency and cost still need verification. See the [acceptance checks](<Project Requirement Doc (PRD).md>) for the remaining work.
