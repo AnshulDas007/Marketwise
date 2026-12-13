@@ -58,7 +58,7 @@ def mock_provider(ambiguous=False):
         return Brief.model_validate(
             {
                 **facts,
-                "summary": "The sample shows active hiring.",
+                "summary": "Data analyst jobs in London are advertised. Hiring demand is uncertain.",
                 "outlook_reason": "Candidate availability is unknown.",
                 "hiring_outlook": "Competitive",
             }
@@ -113,10 +113,11 @@ class WorkflowTests(unittest.TestCase):
                 self.assertEqual(state["__interrupt__"][0].value, ["Which role?"])
                 self.assertFalse(responses)
                 state = graph.invoke(Command(resume=["Data analyst in London"]), config)
-        return Brief.model_validate(state["brief"]), responses, reviewer
+        return state, responses, reviewer
 
     def test_clear_and_batched(self):
-        brief, calls, reviewer = self.execute([advert(i) for i in range(205)], target=205)
+        state, calls, reviewer = self.execute([advert(i) for i in range(205)], target=205)
+        brief = Brief.model_validate(state["brief"])
         self.assertEqual(len(calls), 5)
         self.assertEqual(reviewer.invoke.call_count, 18)
         self.assertEqual(len(brief.evidence), 205)
@@ -125,17 +126,38 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(brief.run_notes["clarifications"], [])
 
     def test_pause_and_sparse_search(self):
-        brief, calls, _ = self.execute([advert(1), advert(1)], ambiguous=True)
+        state, calls, _ = self.execute([advert(1), advert(1)], ambiguous=True)
+        brief = Brief.model_validate(state["brief"])
         self.assertEqual([c.url.params["max_days_old"] for c in calls], ["14", "30", "90"])
         self.assertEqual(len(brief.evidence), 1)
         self.assertTrue(brief.run_notes["warnings"])
         self.assertIn("Which role?", brief.markdown())
 
     def test_rate_limit(self):
-        brief, calls, _ = self.execute([], status=429)
+        state, calls, _ = self.execute([], status=429)
         self.assertEqual(len(calls), 1)
-        self.assertIn("HTTP 429", str(brief.run_notes["warnings"]))
-        self.assertFalse(brief.evidence)
+        self.assertIn("HTTP 429", str(state["warnings"]))
+        self.assertNotIn("brief", state)
+
+    def test_empty_market_stops_without_guessing_an_outlook(self):
+        state, calls, _ = self.execute([])
+        self.assertEqual(len(calls), 3)
+        self.assertNotIn("brief", state)
+        self.assertIn("No matching ads", str(state["warnings"]))
+
+    def test_disclosure_is_independent_of_annual_pay(self):
+        rows = [
+            {**advert(1), "salary_min": "30000", "salary_max": "40000"},
+            {**advert(2), "description": "Paid per hour"},
+            {**advert(3), "salary_is_predicted": 1},
+            {**advert(4), "salary_max": None},
+        ]
+        state, _, _ = self.execute(rows, target=4)
+        notes = state["brief"]["run_notes"]
+        self.assertEqual(notes["pay_disclosures"], 3)
+        self.assertEqual(notes["comparable_salaries"], 1)
+        self.assertEqual(notes["median_pay"], "GBP 35,000")
+        self.assertIn("Insufficient", state["brief"]["salary_band"])
 
     def test_exclude_incomparable_salary(self):
         row = {"predicted": "0", "title": "Role", "text": "Pay per hour", "min": 20, "max": 25}
@@ -145,5 +167,7 @@ class WorkflowTests(unittest.TestCase):
             {"text": "", "min": None},
             {"text": "", "min": 100},
             {"text": "", "max": "nan"},
+            {"text": "Paid $20/hr"},
+            {"text": "", "min": True},
         ]:
             self.assertIsNone(midpoint({**row, **changes}))
