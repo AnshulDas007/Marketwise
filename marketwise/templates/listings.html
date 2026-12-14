@@ -1,0 +1,46 @@
+<article class="brief listings">
+  <div class="toolbar">
+    <a class="back title-4" href="/new">← New request</a>
+    <span class="mode caption-3">Adzuna listings only</span>
+  </div>
+  {% if unavailable %}
+    <h1 class="heading-2">Live listings are unavailable</h1>
+  {% elif jobs is none %}
+    <h1 class="heading-2">Check the search</h1>
+    <p class="lead title-2">Choose the country and narrow the role or city if needed. This search retrieves job ads without model analysis.</p>
+    <form method="post" action="/listings">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <label for="title" class="body-4">Job title or specialty</label>
+      <input id="title" name="title" value="{{ lookup.title }}" minlength="2" maxlength="120" required>
+      <label for="location" class="body-4">City or region</label>
+      <input id="location" name="location" value="{{ lookup.location }}" minlength="2" maxlength="120" required>
+      <label for="country" class="body-4">Country</label>
+      <div class="choice">
+        <select id="country" name="country" required>
+          <option disabled value="" {% if not lookup.country %}selected{% endif %}>Select a country</option>
+          {% for code, name in markets_by_code.items() %}
+            <option value="{{ code }}" {% if lookup.country == code %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="button-md">Search Adzuna {{ arrow() }}</button>
+      <p class="caption-2">Up to 50 ads from the past 14 days. Matching searches reuse the same page for 24 hours.</p>
+    </form>
+    <div class="loading" role="status" hidden><p>Retrieving job ads…</p></div>
+  {% else %}
+    <h1 class="heading-2">{{ lookup.title }} in {{ lookup.location }}</h1>
+    <p class="lead title-2">{{ jobs|length }} unique {{ 'listing' if jobs|length == 1 else 'listings' }} on the first page from <a href="https://www.adzuna.co.uk/">The Adzuna API</a>. Results may be up to 24 hours old.</p>
+    <p class="caption-2">Results are grouped by title. No model has reviewed these listings.</p>
+    {% if jobs %}<h2 class="heading-6">Titles containing “{{ lookup.title }}” ({{ hits }})</h2>{% endif %}
+    {% for job in jobs %}
+      {% if loop.index0 == hits %}<h2 class="heading-6">Other results ({{ jobs|length - hits }})</h2>{% endif %}
+      <details>
+        <summary><span>{{ job.title }}<br><span class="caption-2">{{ job.company or 'Employer undisclosed' }}</span></span></summary>
+        <p>{{ job.text or 'No description supplied.' }}</p>
+        {% if job.url %}<p><a href="{{ job.url }}" target="_blank" rel="noopener noreferrer">View job on Adzuna ↗</a></p>{% endif %}
+      </details>
+    {% else %}
+      <p class="alert">No listings came back. Try a broader job title or a nearby city.</p>
+    {% endfor %}
+  {% endif %}
+</article>
