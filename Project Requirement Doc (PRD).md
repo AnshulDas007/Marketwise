@@ -20,14 +20,14 @@ Core workflow
 | Search | Offer a bound jobs tool, validate the plan, deduplicate and retry at most twice. | Both conditional edges and the LangChain tool are present. Manual browser tests retrieved real Adzuna listings for Bangalore, Austin and Manchester. Repeat lookups reused the cache. A GitHub-hosted model chose the arguments for both saved Adzuna queries. The jobs tool served the previously captured pages from its cache. |
 | Analysis | Count demand, recency, employers and distinct skill mentions. Calculate comparable pay and disclosure. | Tests cover 205 ads, aliases, incomplete pay, missing results and provider failures. An ad with a short-term rate counts towards disclosure and stays out of annual pay statistics. Model relevance and extraction accuracy still need a live comparison with human judgements. |
 | Brief | Produce a short summary, findings with confidence and counts, recommendations, one outlook and run notes in both formats. | Pydantic validates the output. Replays use calculated text. Tests cover changed figures, invalid summaries and an empty market. |
-| Delivery | A reviewer can clone the public repository, launch the app, read the write-up and watch the walkthrough. | All four replays match the published JSON and Markdown. The job search accepts new roles when Adzuna is configured. Both hosted model checks used cached data. An unfamiliar interview request still needs a connected model and Adzuna in the running app. |
+| Delivery | A reviewer can clone the public repository, launch the app, read the write-up and watch the walkthrough. | Each replay matches its published JSON and Markdown. The 2:33 video covers the graph, code and design decisions. The job search accepts new roles when Adzuna is configured. Both hosted model checks used cached data. An unfamiliar interview request still needs a connected model and Adzuna in the running app. |
 
 Submission files
 ----------------
 
 - [Setup and limitations](README.md) and [blank environment template](.env.example)
 - [Samples and provenance](samples/README.md), including the recorded questions and answers
-- [One-page write-up](WRITEUP.md) and [narrated walkthrough](walkthrough.mp4)
+- [One-page write-up](WRITEUP.md) and [narrated walkthrough](https://anshuldas007.github.io/Marketwise/walkthrough.html) with [downloadable MP4](walkthrough.mp4)
 
 Optional features
 -----------------
