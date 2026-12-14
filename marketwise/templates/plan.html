@@ -1,0 +1,44 @@
+{% set offline = run.slug != 'live' %}
+<h1 class="heading-2" id="title">Review the search plan</h1>
+<p class="lead">Start with the last 14 days. If too few ads match, try 30 days and then 90.</p>
+<form action="/resume" method="post">
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <input type="hidden" name="run_id" value="{{ session.run }}">
+  <input type="hidden" name="version" value="{{ run.version }}">
+  {% if offline %}
+    <p class="title-3">{{ proposal.title }} in {{ proposal.location }}, {{ proposal.country|upper }}</p>
+    <p class="caption-2">This recording covers one market. You can change the target.</p>
+    {% for field in ['title', 'location', 'country'] %}
+      <input type="hidden" name="{{ field }}" value="{{ proposal[field] }}">
+    {% endfor %}
+  {% else %}
+    <label class="body-4" for="job">Job title</label>
+    <input id="job" name="title" minlength="2" maxlength="120" value="{{ proposal.title }}" required>
+    {% if proposal.variants %}
+      <p class="caption-2">Backup titles if you keep this role &middot; {{ proposal.variants|join(' · ') }}</p>
+    {% endif %}
+    <label class="body-4" for="location">City or region</label>
+    <input id="location" name="location" minlength="2" maxlength="120" value="{{ proposal.location }}" required>
+    <label class="body-4" for="country">Country</label>
+    <div class="choice">
+      <select id="country" name="country" required>
+        {% for code, name in [('in', 'India'), ('gb', 'United Kingdom'), ('us', 'United States')] %}
+          <option value="{{ code }}" {% if code == proposal.country %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  {% endif %}
+  <label class="body-4" for="target">Target number of matching ads</label>
+  <input type="number" id="target" name="target" value="{{ proposal.target }}" min="1" max="{{ 5 if offline else 250 }}" required>
+  {% if not offline %}
+    <p class="caption-2">Each 50 ads adds a page per attempt. A target of 250 can use up to 15 Adzuna requests across three attempts.</p>
+  {% endif %}
+  <label class="check body-4">
+    <input type="checkbox" name="remember" value="yes" {% if proposal.remember %}checked{% endif %}>
+    Remember this target for future {{ 'offline' if offline else 'live' }} plans
+  </label>
+  <div class="plan-actions">
+    <button class="button-md" name="decision" value="approve">Approve and search {{ arrow() }}</button>
+    <button class="button-sm" name="decision" value="cancel" formnovalidate>Cancel</button>
+  </div>
+</form>
