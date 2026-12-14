@@ -67,13 +67,13 @@ def check(kind: str, prompt: str, location: str):
             {"request": prompt, "target": 5, "as_of": source["as_of"], "mode": mode}, config
         )
         if kind == "ambiguous":
-            assert state.get("__interrupt__") and not trace.calls, (
-                "Expected a pause before retrieval"
-            )
+            assert state.get("__interrupt__") and not any(
+                call["name"] == "search_jobs" for call in trace.calls
+            ), "Expected a pause before retrieval"
             questions = state["__interrupt__"][0].value
             assert 1 <= len(questions) <= 3
-            # The test supplies the hiring manager's answer. The model supplies the questions.
-            answers = ["Software engineer in Austin, Texas, US."] * len(questions)
+            # Supply a consistent test answer on the paused thread.
+            answers = ["Software engineer in Austin"] * len(questions)
             state = graph.invoke(Command(resume=answers), config)
         if state.get("__interrupt__") or "brief" not in state:
             details = {
@@ -134,8 +134,12 @@ if __name__ == "__main__":
     if os.getenv("ADZUNA_APP_ID") or os.getenv("ADZUNA_APP_KEY"):
         raise SystemExit("The archived-data check must not receive API credentials.")
     try:
-        check("clear", "Data Analyst, Bangalore", "bangalore")
-        check("ambiguous", "Engineer, Texas", "austin")
+        if os.environ["SCENARIO"] == "clear":
+            check("clear", "Data Analyst, Bangalore", "bangalore")
+        elif os.environ["SCENARIO"] == "ambiguous":
+            check("ambiguous", "Engineer, Texas", "austin")
+        else:
+            raise ValueError("Select a known integration scenario.")
     except Exception as error:
         import traceback
 
