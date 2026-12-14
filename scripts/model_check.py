@@ -73,7 +73,21 @@ def check(kind: str, prompt: str, location: str):
             questions = state["__interrupt__"][0].value
             assert 1 <= len(questions) <= 3
             # Supply a consistent test answer on the paused thread.
-            answers = ["Software engineer in Austin"] * len(questions)
+            answers = []
+            for question in questions:
+                wording = question.lower()
+                asks_role = any(
+                    word in wording for word in ("discipline", "special", "type of", "field")
+                )
+                asks_place = any(
+                    word in wording for word in ("statewide", "city", "location", "region")
+                )
+                if asks_role and not asks_place:
+                    answers.append("Software engineer")
+                elif asks_place and not asks_role:
+                    answers.append("Austin")
+                else:
+                    answers.append("Software engineer in Austin")
             state = graph.invoke(Command(resume=answers), config)
         if state.get("__interrupt__") or "brief" not in state:
             details = {
