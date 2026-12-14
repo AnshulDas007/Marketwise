@@ -74,8 +74,10 @@ class Brief(BaseModel):
             lines.extend(
                 [
                     "",
-                    f"Approved search: {approved['title']} in {approved['location']} "
-                    f"({approved['country'].upper()}), target {approved['target']} postings.",
+                    (
+                        f"Approved search: {approved['title']} in {approved['location']} "
+                        f"({approved['country'].upper()}), target {approved['target']} postings."
+                    ),
                 ]
             )
         for exchange in notes["clarifications"]:
