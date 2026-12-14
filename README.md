@@ -115,7 +115,7 @@ The 47 local tests include checks that reconstruct the saved findings from posti
 Walkthrough
 -----------
 
-[Watch the video with English captions](https://anshuldas007.github.io/Marketwise/walkthrough.html) or [download the MP4](walkthrough.mp4). The narration uses a synthetic voice based on my own recording.
+[Watch the video with English captions](https://anshuldas007.github.io/Marketwise/walkthrough.html) or [download the MP4](walkthrough.mp4).
 
 - **0:17** — Follow the two branches in the graph and see what the thread keeps.
 - **0:33** — In the offline example, I clarify the Texas request, change the target to three and approve the plan.
