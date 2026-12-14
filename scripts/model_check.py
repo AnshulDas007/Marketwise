@@ -71,11 +71,27 @@ def check(kind: str, prompt: str, location: str):
             # The test supplies the hiring manager's answer. The model supplies the questions.
             answers = ["Software engineer in Austin, Texas, US."] * len(questions)
             state = graph.invoke(Command(resume=answers), config)
-        assert not state.get("__interrupt__"), "Unexpected additional clarification"
-        assert "brief" in state, (state["warnings"], state["searches"])
+        if state.get("__interrupt__") or "brief" not in state:
+            details = {
+                "paused": bool(state.get("__interrupt__")),
+                "warnings": state.get("warnings"),
+                "attempts": len(state.get("searches", [])),
+                "matches": len(state.get("accepted", {})),
+                "model_responses": trace.steps,
+                "tool_calls": len(trace.calls),
+                "archive_match": [
+                    s["title"].casefold() == source["params"]["what"]
+                    and s["location"].casefold() == source["params"]["where"]
+                    for s in state.get("searches", [])
+                ],
+            }
+            print(f"::error title={kind}::" + json.dumps(details))
+            raise AssertionError("The agent stopped before producing a brief.")
         brief = Brief.model_validate(state["brief"])
     ids = {row["id"] for row in source["page"]["jobs"]}
     assert set(brief.evidence) and set(brief.evidence) <= ids
+    assert len(brief.evidence) >= 5 and len(state["searches"]) == 1
+    assert not any("partial" in message for message in state["warnings"])
     assert bool(brief.run_notes["clarifications"]) == (kind == "ambiguous")
     for search in state["searches"]:
         assert any(
@@ -112,5 +128,12 @@ if __name__ == "__main__":
         raise SystemExit("This integration check runs only on GitHub-hosted runners.")
     if os.getenv("ADZUNA_APP_ID") or os.getenv("ADZUNA_APP_KEY"):
         raise SystemExit("The archived-data check must not receive API credentials.")
-    check("clear", "Data Analyst, Bangalore", "bangalore")
-    check("ambiguous", "Engineer, Texas", "austin")
+    try:
+        check("clear", "Data Analyst, Bangalore", "bangalore")
+        check("ambiguous", "Engineer, Texas", "austin")
+    except Exception as error:
+        import traceback
+
+        line = traceback.extract_tb(error.__traceback__)[1].lineno
+        print(f"::error file=scripts/model_check.py,line={line}::{type(error).__name__}")
+        raise
