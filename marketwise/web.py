@@ -36,10 +36,10 @@ from .examples import (
 )
 from .graph import PlanEdit, build_graph
 from .hosted import hosted_model
+from .library import OFFLINE as SAMPLES
+from .library import samples
 from .listings import listings
 from .report import Brief, skill_label
-
-SAMPLES = Path(__file__).resolve().parents[1] / "samples" / "offline"
 
 
 @dataclass
@@ -81,10 +81,7 @@ def create_app(model: BaseChatModel | None = None, *, store: BaseStore | None = 
     live = model is not None and live_jobs is not None
 
     app.add_template_filter(skill_label)
-    saved = {
-        slug: Brief.model_validate_json((SAMPLES / slug / "brief.json").read_bytes())
-        for slug in ("clear", "ambiguous", "houston", "dallas")
-    }
+    saved = samples()
 
     def current_run():
         run = runs.get(session.get("run"))
@@ -122,6 +119,7 @@ def create_app(model: BaseChatModel | None = None, *, store: BaseStore | None = 
             brief=brief,
             sample=sample,
             saved=saved,
+            has_models="model-clear" in saved,
             live=live,
             can_search=live_jobs is not None,
             setup_error=setup_error,
