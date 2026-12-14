@@ -3,7 +3,7 @@ Marketwise
 
 Marketwise turns a hiring request into a short brief on hiring demand, advertised pay and skills. Each finding lists how many ads support it. Download the Markdown for a client or use the JSON to trace a figure to the original postings.
 
-The app starts in **offline test mode**. It replays saved Adzuna listings with scripted decisions. You can try the clarification step and download both formats without an API key. A hosted model still needs to be connected before the app can research an unfamiliar role.
+Startup checks the local configuration. With Adzuna credentials you can search real job ads. With a compatible remote model as well, the agent can review the ads and write a brief. Without credentials you can replay the saved examples. The recorded demonstration uses offline mode.
 
 [Watch the walkthrough](walkthrough.mp4) · [Read the one-page write-up](WRITEUP.md) · [Inspect the samples](samples/README.md)
 
@@ -33,7 +33,15 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m marketwise.web
 ```
 
-Open [Marketwise](http://127.0.0.1:8765/). Choose a hiring request and select **Start research**.
+Open [Marketwise](http://127.0.0.1:8765/new). Check [the current mode](http://127.0.0.1:8765/health) if the controls differ from the recording.
+
+| Mode | What to do | What to expect |
+| --- | --- | --- |
+| `listings` | Enter a title and location, click **Review search**, confirm the role, city and country, then click **Search Adzuna**. | Up to 50 ads from the past 14 days. Titles containing the search phrase appear first. This view provides raw listings without a model review or generated brief. |
+| `agent` | Enter a hiring request and click **Run live search**. Answer any questions and resume. | The graph calls the model and jobs tool. A successful run produces a brief with JSON and Markdown downloads. |
+| `offline` | Choose a saved request and click **Start research**. | Scripted decisions and recorded listings exercise the graph. No network calls are needed. |
+
+To follow the video when search is enabled, expand **Offline test mode** under the search form. Reopen it after **New request**.
 
 - **Engineer in Texas** pauses before the search. Choose a role and city, then select **Resume research**. Austin shows how a small salary sample affects confidence. Dallas demonstrates both retries.
 - **Data analyst in London, UK** goes straight to the brief. Open the evidence section to check the support for each finding.
@@ -61,7 +69,14 @@ Flask starts a LangGraph thread. The graph decides whether to ask for details an
 
 The model path accepts a LangChain chat model through `marketwise.web.create_app(model)` or `marketwise.runner.run(model, request)`. The model handles intake, tool calls, review and structured writing. See how the code validates each step in the [graph walkthrough](<Project Architecture.md>).
 
-A fresh search also requires `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` in a local `.env`. Use [.env.example](.env.example) for the variable names. Supplying job credentials alone leaves the app in offline mode. The jobs tool caches successful pages for 24 hours in `.cache/adzuna.sqlite3`. Wider searches can consume additional API requests. [Adzuna terms](https://developer.adzuna.com/docs/terms_of_service)
+Configuration and costs
+-----------------------
+
+Keep private values in the project’s `.env`. Use [.env.example](.env.example) as a reference. Restart the app after changing a setting. Existing process variables take precedence.
+
+- Set `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` for job searches. A confirmed listings search requests one page at most. The tool reuses successful pages from `.cache/adzuna.sqlite3` for 24 hours. Wider agent searches may spend more requests. The [Adzuna evaluation tier](https://developer.adzuna.com/docs/terms_of_service) requires no payment details. Limits depend on the account.
+- The optional model connector expects an authorised, organisation-hosted Ollama server over HTTPS with [tool calling](https://docs.ollama.com/api/chat) and [structured outputs](https://docs.ollama.com/capabilities/structured-outputs). Set `MARKETWISE_OLLAMA_URL` to the server base URL and `MARKETWISE_OLLAMA_MODEL` to its deployed model name. Only set `MARKETWISE_OLLAMA_TOKEN` for a server that requires its own bearer token. No local inference process starts. Access, quotas and costs depend on the server operator.
+- Health reports configuration only. It makes no calls to either service. The app sends the hiring request, clarifications and job excerpts to the configured model during agent runs. Keep personal and confidential information out of these prompts.
 
 Verification
 ------------
@@ -82,9 +97,9 @@ Open a second terminal in the project directory.
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-Tests use simulated HTTP responses, model substitutes and recorded listings. They cover a search with 205 ads, invalid responses, partial results, empty markets, cache reuse, stale forms and downloads. The [walkthrough](walkthrough.mp4) uses synthetic narration and shows the offline workflow alongside the Python code.
+The startup tests exercise the actual LangChain connector against simulated HTTP responses. They cover Bangalore, Texas and Manchester. The other tests use model substitutes and recorded listings. They cover a search with 205 ads, invalid responses, partial results, empty markets, cache reuse, stale forms and downloads. The [walkthrough](walkthrough.mp4) uses synthetic narration and shows the offline workflow alongside the Python code.
 
 Operating limits
 ----------------
 
-The current setup runs locally. [Health status](http://127.0.0.1:8765/health) reports whether a model was supplied. A restart clears unfinished threads. Public hosting would require a production server, shared checkpoints and controls on API spend. Hosted model quality, latency and cost still need verification. See the [acceptance checks](<Project Requirement Doc (PRD).md>) for the remaining work.
+The current setup runs locally. An end-to-end model run against a real inference server remains unverified. A restart clears unfinished threads. Public hosting would require a production server, shared checkpoints and controls on API spend. Hosted model quality, latency and cost still need verification. See the [acceptance checks](<Project Requirement Doc (PRD).md>) for the remaining work.
