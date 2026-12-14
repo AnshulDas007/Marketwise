@@ -22,7 +22,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if brief %}{{ brief.recommended_title }} in {{ brief.run_notes.location }}{% elif questions %}Clarify your request{% else %}Talent market scout{% endif %} | Marketwise</title>
+  <title>{% if lookup is defined %}Adzuna listings{% elif brief %}{{ brief.recommended_title }} in {{ brief.run_notes.location }}{% elif questions %}Clarify your request{% else %}Talent market scout{% endif %} | Marketwise</title>
   <meta name="description" content="Compare hiring demand, advertised salaries and skills in job listings. Download the market brief and check its evidence.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#050506">
@@ -44,14 +44,21 @@
   </header>
   <main class="wrap" id="workspace">
     {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
-    {% if brief %}
+    {% if lookup is defined %}
+      {% include "listings.html" %}
+    {% elif brief %}
       {% include "brief.html" %}
     {% else %}
       <section class="hero" aria-labelledby="title">
         <img class="globe" src="{{ url_for('static', filename='globe.png') }}" alt="" fetchpriority="high" width="1254" height="1254">
         <div class="intro">
           {% if run %}<a href="/new" class="back title-4">← New request</a>{% endif %}
-          <p class="mode caption-3">{{ 'Live research' if (run and run.slug == 'live') or (not run and live) else 'Offline test mode' }}</p>
+          <p class="mode caption-3">
+            {% if run %}{{ 'Live research' if run.slug == 'live' else 'Offline test mode' }}
+            {% elif live %}Live research
+            {% elif can_search %}Adzuna listings only
+            {% else %}Offline test mode{% endif %}
+          </p>
           {% if questions %}
             <h1 class="heading-2" id="title">Clarify the request</h1>
             <p class="lead title-2">“{{ state.request }}”</p>
@@ -82,14 +89,19 @@
             {% for warning in state.warnings %}<p class="lead">{{ warning }}</p>{% endfor %}
           {% else %}
             <h1 class="heading-1" id="title">Talent market scout<span>.</span></h1>
-            <p class="lead title-2">Compare employers, advertised salaries and the skills that come up most often in local job ads.</p>
-            {% if live %}
+            {% if can_search and not live %}
+              <p class="lead title-2">Search job ads by role and location. A hosted model is required for an analysed brief.</p>
+            {% else %}
+              <p class="lead title-2">Compare employers, advertised salaries and the skills that come up most often in local job ads.</p>
+            {% endif %}
+            {% if setup_error %}<p class="caption-2">{{ setup_error }}</p>{% endif %}
+            {% if can_search %}
               <form method="post" action="/start">
                 <input type="hidden" name="csrf" value="{{ session.csrf }}">
                 <input type="hidden" name="scenario" value="live">
-                <label class="body-4" for="req">Role, location and hiring requirements</label>
-                <textarea id="req" name="request" required minlength="3" maxlength="2000" placeholder="Data analyst in Bangalore">{{ request.form.get('request', '') }}</textarea>
-                <button class="button-md">Run live search {{ arrow() }}</button>
+                <label class="body-4" for="req">{{ 'Role, location and hiring requirements' if live else 'Job title and location' }}</label>
+                <textarea id="req" name="request" required minlength="3" maxlength="2000" placeholder="Data Analyst, Bangalore">{{ request.form.get('request', '') }}</textarea>
+                <button class="button-md">{{ 'Run live search' if live else 'Review search' }} {{ arrow() }}</button>
               </form>
               <details>
                 <summary>Offline test mode</summary>
@@ -132,7 +144,7 @@
       <summary class="title-3">How it works</summary>
       <div>
         <p>Choose London to go straight to a data analyst brief. Texas pauses so you can choose software engineering in Austin, civil engineering in Houston or mechanical engineering in Dallas. The sample table opens all four briefs directly.</p>
-        <p>Offline test mode replays recorded listings. The live workflow needs a hosted model and Adzuna access.{% if not live %} Live research is unavailable in this session.{% endif %}</p>
+        <p>Offline test mode replays recorded listings. A live brief needs a hosted model and Adzuna access.{% if not live %} Live research is unavailable in this session.{% endif %} A listings search lets you check the job title, city and country before spending an Adzuna request.</p>
         <p>Each ad counts once by ID. The brief shows which employers and skills appear most often. Salary figures use the midpoint of each comparable annual range.</p>
         <p>Confidence depends on the number of supporting ads. Fewer than 10 gives low confidence, 10 to 29 gives medium and 30 or more gives high. Counts describe the sample, which can miss parts of the market.</p>
       </div>
