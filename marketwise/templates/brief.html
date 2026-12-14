@@ -46,6 +46,9 @@
         <p><strong>{{ question }}</strong><br>{{ exchange.answers[loop.index0] }}</p>
       {% endfor %}
     {% else %}<p>The request needed no clarification.</p>{% endfor %}
+    {% if notes.approved_plan %}
+      <p>Approved search &middot; {{ notes.approved_plan.title }} in {{ notes.approved_plan.location }} &middot; target {{ notes.target }} ads</p>
+    {% endif %}
     {% for search in notes.searches %}
       <p>{{ search.title }} in {{ search.location }} · {{ search.days }} days · {{ search.returned }} results · {{ search.new_ids }} new IDs</p>
     {% endfor %}
