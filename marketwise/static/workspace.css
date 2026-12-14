@@ -288,6 +288,12 @@ meter::-moz-meter-bar { background: var(--laser); border-radius: 4px; }
 .toolbar { margin-bottom: 40px; }
 .actions { flex-wrap: wrap; gap: 8px; }
 .brief .lead { max-width: 680px; }
+.intro form + details { margin-top: 24px; max-width: 552px; }
+.listings .mode { margin-bottom: 0; }
+.listings .lead + p { margin-top: 8px; }
+.listings h2 { margin: 32px 0 16px; }
+.listings details a { text-decoration: underline; text-underline-offset: 4px; }
+.listings details p { max-width: 74ch; }
 .metrics, .findings { display: grid; gap: 24px; margin: 32px 0; }
 .metrics { grid-template-columns: repeat(3, 1fr); padding: 24px 32px; }
 dd { margin-top: 8px; }
