@@ -1,16 +1,17 @@
 {% set notes = brief.run_notes %}
 <article class="brief">
   <div class="toolbar">
-    <a class="back title-4" href="/new">← New request</a>
+    <a class="back title-4" href="{{ 'index.html' if pages else '/new' }}">← New request</a>
     <div class="actions">
       {% for fmt, name in [('md', 'Markdown'), ('json', 'JSON')] %}
-        <a class="button-sm" href="{{ url_for('download', slug=sample, fmt=fmt) if sample else url_for('download', fmt=fmt, run=session.run) }}">Download {{ name }} <span aria-hidden="true">↓</span></a>
+        <a class="button-sm" download href="{{ url_for('download', slug=sample, fmt=fmt) if sample else url_for('download', fmt=fmt, run=session.run) }}">Download {{ name }} <span aria-hidden="true">↓</span></a>
       {% endfor %}
     </div>
   </div>
-  <p class="mode caption-3">{{ 'Offline test mode' if sample or run.slug != 'live' else 'Live research' }} · {{ notes.as_of[:10] }}</p>
+  <p class="mode caption-3">{% if pages %}Saved brief{% elif sample and sample.startswith("model-") %}Model run{% else %}{{ 'Offline test mode' if sample or run.slug != 'live' else 'Live research' }}{% endif %} · {{ notes.as_of[:10] }}</p>
   <h1 class="heading-2">{{ brief.recommended_title }} in {{ notes.location }}</h1>
   <p class="lead title-2">{{ brief.summary }}</p>
+  {% if pages or (sample and sample.startswith('model-')) %}<p class="caption-2">{{ notes.mode }}</p>{% endif %}
   <dl class="metrics sheet">
     <div><dt>Matching ads</dt><dd class="heading-4">{{ notes.postings_analysed }}</dd></div>
     <div><dt>Pay disclosed</dt><dd class="heading-4">{{ notes.pay_disclosures }} of {{ notes.postings_analysed }}</dd></div>
