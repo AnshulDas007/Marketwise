@@ -8,7 +8,7 @@ from langchain_core.runnables import RunnableLambda
 from langgraph.types import Command
 
 from marketwise.adzuna import jobs_tool
-from marketwise.graph import Intake, Match, Review, build_graph
+from marketwise.graph import Intake, Match, Review, build_graph, supported_skills
 from marketwise.report import Brief, MarketBrief, midpoint
 
 
@@ -112,6 +112,17 @@ class WorkflowTests(unittest.TestCase):
                 self.assertFalse(responses)
                 state = graph.invoke(Command(resume=["Data analyst in London"]), config)
         return state, responses, reviewer
+
+    def test_occupation_and_employer_are_not_skills(self):
+        job = {
+            "title": "Intern Conversion - Software Engineer",
+            "text": "Acme uses Java and Postgres",
+            "company": "Acme",
+        }
+        result = supported_skills(
+            job, ["Intern Conversion", "Software Engineer", "Acme", "Java", "Postgres"]
+        )
+        self.assertEqual(result, {"java", "postgresql"})
 
     def test_clear_and_batched(self):
         state, calls, reviewer = self.execute([advert(i) for i in range(205)], target=205)
