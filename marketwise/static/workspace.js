@@ -145,15 +145,14 @@ for (const form of document.forms) {
       return;
     }
     form.setAttribute("aria-busy", "true");
-    form.querySelector(".button-md").disabled = true;
-    loading.hidden = false;
+    // Keep the submitter enabled so the form sends the approve or cancel decision.
+    if (loading) loading.hidden = false;
   });
 }
 
 window.addEventListener("pageshow", () => {
   for (const form of document.forms) {
     form.removeAttribute("aria-busy");
-    form.querySelector(".button-md").disabled = false;
   }
   if (loading) loading.hidden = true;
 });
