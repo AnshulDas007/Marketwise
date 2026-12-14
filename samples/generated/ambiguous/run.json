@@ -1,0 +1,42 @@
+{
+  "request": "Engineer, Texas",
+  "model": "qwen3:4b",
+  "generated_at": "2026-12-14T06:16:07.143791+00:00",
+  "workflow": "https://github.com/AnshulDas007/Marketwise/actions/runs/49224770334",
+  "revision": "10358fcd3897f45bce4ccb3ba534bfaf442daff1",
+  "evidence": "samples/evidence/austin.json",
+  "model_responses": 7,
+  "usage": {
+    "input_tokens": 4069,
+    "output_tokens": 1518
+  },
+  "model_tool_calls": [
+    {
+      "name": "search_jobs",
+      "args": {
+        "location": "Austin",
+        "country": "us",
+        "days": 14,
+        "pages": 1,
+        "title": "Software engineer"
+      },
+      "id": "466ec703-3bcc-42a8-81c5-eaf857a1002b",
+      "type": "tool_call"
+    }
+  ],
+  "clarifications": [
+    {
+      "questions": [
+        "What engineering discipline are you looking for (e.g., civil, mechanical, electrical)?",
+        "Should the search be statewide in Texas or in a specific city within Texas?"
+      ],
+      "answers": [
+        "Software engineer in Austin",
+        "Software engineer in Austin"
+      ],
+      "source": "model"
+    }
+  ],
+  "answer_source": "integration test input",
+  "elapsed_seconds": 364.91
+}

@@ -1,0 +1,30 @@
+{
+  "request": "Data Analyst, Bangalore",
+  "model": "qwen3:4b",
+  "generated_at": "2026-12-14T06:14:12.962030+00:00",
+  "workflow": "https://github.com/AnshulDas007/Marketwise/actions/runs/49224770334",
+  "revision": "10358fcd3897f45bce4ccb3ba534bfaf442daff1",
+  "evidence": "samples/evidence/bangalore.json",
+  "model_responses": 5,
+  "usage": {
+    "input_tokens": 3112,
+    "output_tokens": 1321
+  },
+  "model_tool_calls": [
+    {
+      "name": "search_jobs",
+      "args": {
+        "days": 14,
+        "title": "Data Analyst",
+        "location": "Bangalore",
+        "country": "in",
+        "pages": 1
+      },
+      "id": "695565ed-75e1-43b8-9f09-054bf21fcd79",
+      "type": "tool_call"
+    }
+  ],
+  "clarifications": [],
+  "answer_source": null,
+  "elapsed_seconds": 258.79
+}
