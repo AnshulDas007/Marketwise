@@ -163,6 +163,19 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(list(state["brief"]["evidence"]), ["1"])
         self.assertEqual(reviewer.invoke.call_count, 1)
 
+    def test_broad_role_pauses_even_if_model_guesses_a_specialty(self):
+        model, _ = mock_provider()
+        with httpx.Client(
+            transport=httpx.MockTransport(lambda _: self.fail("early search"))
+        ) as client:
+            graph = build_graph(model, jobs_tool(client, cache_path=None))
+            state = graph.invoke(
+                {"request": "Engineer, Texas"}, {"configurable": {"thread_id": "broad"}}
+            )
+        self.assertIn("Texas", state["__interrupt__"][0].value[0])
+        self.assertEqual(state["question_source"], "intake validation")
+        model.bind_tools.return_value.invoke.assert_not_called()
+
     def test_pause_and_sparse_search(self):
         state, calls, _ = self.execute([advert(1), advert(1)], ambiguous=True)
         brief = MarketBrief.model_validate(state["brief"])
