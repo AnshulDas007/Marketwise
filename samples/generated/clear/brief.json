@@ -1,0 +1,206 @@
+{
+  "summary": "In the Data Analyst in Bangalore sample, Cloud-based data platforms was among the most frequently mentioned skills. Only one ad supplied a comparable salary midpoint (INR 1,450,000), too little to set a band.",
+  "hiring_outlook": "Competitive",
+  "outlook_reason": "The sample includes 10 postings and 9 distinct named employers.",
+  "insights": [
+    {
+      "finding": "10 postings matched the role after removing duplicate IDs.",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6002220974",
+        "6002218969",
+        "6001461608",
+        "6001429083",
+        "6000814523",
+        "6000805333",
+        "6000805227",
+        "6000804540",
+        "5997996462",
+        "5996926719"
+      ],
+      "support": 10
+    },
+    {
+      "finding": "Ads posted in the past seven days: 10 of 10.",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6002220974",
+        "6002218969",
+        "6001461608",
+        "6001429083",
+        "6000814523",
+        "6000805333",
+        "6000805227",
+        "6000804540",
+        "5997996462",
+        "5996926719"
+      ],
+      "support": 10
+    },
+    {
+      "finding": "Cisco appears in 2 postings.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6002218969",
+        "6001461608"
+      ],
+      "support": 2
+    },
+    {
+      "finding": "Target appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6002220974"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Future Standard appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6001429083"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Employers disclosed pay in 1 of 10 postings (10%).",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6002220974",
+        "6002218969",
+        "6001461608",
+        "6001429083",
+        "6000814523",
+        "6000805333",
+        "6000805227",
+        "6000804540",
+        "5997996462",
+        "5996926719"
+      ],
+      "support": 10
+    },
+    {
+      "finding": "Comparable annual ranges: 1 of 10 postings.",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6002220974",
+        "6002218969",
+        "6001461608",
+        "6001429083",
+        "6000814523",
+        "6000805333",
+        "6000805227",
+        "6000804540",
+        "5997996462",
+        "5996926719"
+      ],
+      "support": 10
+    },
+    {
+      "finding": "The median annual salary midpoint was INR 1,450,000.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5997996462"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Cloud-based data platforms appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6000805227"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Dashboards appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5997996462"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Data pipelines appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5997996462"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Pl/sql appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6000805227"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Pyspark appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6000805227"
+      ],
+      "support": 1
+    }
+  ],
+  "recommended_title": "Data Analyst",
+  "salary_band": "Insufficient comparable pay evidence",
+  "priority_skills": [
+    "cloud-based data platforms",
+    "dashboards",
+    "data pipelines",
+    "pl/sql",
+    "pyspark"
+  ],
+  "run_notes": {
+    "mode": "GitHub-hosted integration run with qwen3:4b and archived Adzuna data. After validation failed, the model selected the focus and Python rendered the wording from verified figures.",
+    "request": "Data Analyst, Bangalore",
+    "clarifications": [],
+    "searches": [
+      {
+        "title": "Data Analyst",
+        "location": "Bangalore",
+        "country": "in",
+        "days": 14,
+        "pages": 1,
+        "returned": 50,
+        "new_ids": 50
+      }
+    ],
+    "postings_analysed": 10,
+    "location": "Bangalore",
+    "target": 5,
+    "pay_disclosures": 1,
+    "comparable_salaries": 1,
+    "median_pay": "INR 1,450,000",
+    "warnings": [
+      "Only 1 posting supplied comparable pay. Check more listings before setting a salary."
+    ],
+    "as_of": "2026-12-14T05:19:57.052412+00:00",
+    "assumptions": [
+      "The first pass requires the role phrase in the title. Wider searches also allow the plan's title variants.",
+      "The search uses local pay in INR. No currency conversion was applied.",
+      "Each annual range contributes its midpoint. Estimates and shorter pay periods are excluded.",
+      "The outlook uses demand in this sample. The ads provide no measure of candidate supply."
+    ],
+    "evidence_choice": {
+      "lead": "skills",
+      "outlook_basis": "employer count"
+    }
+  },
+  "evidence": {
+    "6002220974": "https://www.adzuna.in/details/6002220974",
+    "6002218969": "https://www.adzuna.in/details/6002218969",
+    "6001461608": "https://www.adzuna.in/details/6001461608",
+    "6001429083": "https://www.adzuna.in/details/6001429083",
+    "6000814523": "https://www.adzuna.in/details/6000814523",
+    "6000805333": "https://www.adzuna.in/details/6000805333",
+    "6000805227": "https://www.adzuna.in/details/6000805227",
+    "6000804540": "https://www.adzuna.in/details/6000804540",
+    "5997996462": "https://www.adzuna.in/details/5997996462",
+    "5996926719": "https://www.adzuna.in/details/5996926719"
+  },
+  "source": "The Adzuna API — https://www.adzuna.co.uk/"
+}
