@@ -6,7 +6,6 @@ from statistics import median, quantiles
 from typing import Literal
 
 from pydantic import BaseModel, Field
-from pydantic.json_schema import SkipJsonSchema
 
 from .adzuna import CURRENCIES
 
@@ -18,16 +17,21 @@ class Insight(BaseModel):
     support: int = Field(ge=0)
 
 
-class Brief(BaseModel):
+class Brief(BaseModel, extra="forbid"):
+    """The model writes only these fields. All numbers are attached from evidence."""
+
     summary: str
+    hiring_outlook: Literal["Favourable", "Competitive", "Hard to fill"]
+    outlook_reason: str
+
+
+class MarketBrief(Brief):
     insights: list[Insight]
     recommended_title: str
     salary_band: str
     priority_skills: list[str]
-    hiring_outlook: Literal["Favourable", "Competitive", "Hard to fill"]
-    outlook_reason: str
-    run_notes: SkipJsonSchema[dict] = Field(default_factory=dict)
-    evidence: SkipJsonSchema[dict[str, str | None]] = Field(default_factory=dict)
+    run_notes: dict
+    evidence: dict[str, str | None]
     source: str = "The Adzuna API — https://www.adzuna.co.uk/"
 
     def markdown(self) -> str:
@@ -148,7 +152,7 @@ def posting_count(count: int) -> str:
     return f"{count} posting" if count == 1 else f"{count} postings"
 
 
-def report(state: dict) -> Brief:
+def report(state: dict) -> MarketBrief:
     plan, jobs = state["plan"], state["accepted"]
     ids = list(jobs)
     count = len(ids)
@@ -225,7 +229,7 @@ def report(state: dict) -> Brief:
             f"Only {posting_count(len(pay))} supplied comparable pay. "
             "Check more listings before setting a salary."
         )
-    return Brief(
+    return MarketBrief(
         summary=(
             f"The search for “{plan['title']}” in {plan['location']} found {posting_count(count)}. "
             f"Employers listed comparable annual pay in {len(pay)} of {posting_count(count)}."
@@ -251,6 +255,13 @@ def report(state: dict) -> Brief:
             "warnings": warnings,
             "as_of": now.isoformat(),
             "assumptions": [
+                *(
+                    []
+                    if "Offline test mode" in state.get("mode", "")
+                    else [
+                        "The first pass requires the role phrase in the title. Wider searches also allow the plan's title variants."
+                    ]
+                ),
                 f"The search uses local pay in {unit}. No currency conversion was applied.",
                 "Each annual range contributes its midpoint. Estimates and shorter pay periods are excluded.",
                 "The outlook uses demand in this sample. The ads provide no measure of candidate supply.",
