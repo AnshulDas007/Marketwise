@@ -9,7 +9,7 @@ from langgraph.types import Command
 
 from .adzuna import jobs_tool
 from .graph import build_graph
-from .report import Brief
+from .report import MarketBrief
 
 
 def read_answer(question: str) -> str:
@@ -36,7 +36,7 @@ def run(model: BaseChatModel, request: str, output: Path = Path("runs"), target:
             state = graph.invoke(Command(resume=answers), config)
     if "brief" not in state:
         raise ValueError(" ".join(state["warnings"]))
-    brief = Brief.model_validate(state["brief"])
+    brief = MarketBrief.model_validate(state["brief"])
     directory = output / thread_id
     directory.mkdir(parents=True)
     (directory / "brief.json").write_text(
