@@ -1,7 +1,11 @@
 How Marketwise builds a brief
 ==============================
 
-A search belongs to one LangGraph thread. Flask keeps a signed cookie with a run identifier and a form token. The graph holds the request and the listings in server memory.
+[Flask startup](marketwise/web.py) reads the project environment once. It checks job credentials separately from the [remote chat model](marketwise/hosted.py). An explicitly supplied LangChain model takes precedence. The optional Ollama connector uses a dedicated HTTPS server, timeouts and no redirects. Startup and health checks spend no API quota.
+
+With only job credentials, [the listings view](marketwise/listings.py) splits the request into editable fields. A person confirms the role, location and country before a single 14-day Adzuna search. The view removes duplicate IDs and groups ads by whether the search phrase occurs in their title. It makes no claim about relevance and produces no market brief. A model failure during an agent run stops that run or records partial results. It never changes the run into a replay.
+
+An agent or replay search belongs to one LangGraph thread. Flask keeps a signed cookie with a run identifier and a form token. The graph holds the request and the listings in server memory.
 
 ```mermaid
 flowchart TD
