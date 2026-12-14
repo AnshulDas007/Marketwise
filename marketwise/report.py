@@ -70,6 +70,14 @@ class Brief(BaseModel):
                 f"Relevant postings analysed: {notes['postings_analysed']}",
             ]
         )
+        if approved := notes.get("approved_plan"):
+            lines.extend(
+                [
+                    "",
+                    f"Approved search: {approved['title']} in {approved['location']} "
+                    f"({approved['country'].upper()}), target {approved['target']} postings.",
+                ]
+            )
         for exchange in notes["clarifications"]:
             for question, answer in zip(exchange["questions"], exchange["answers"]):
                 lines.extend(["", f"Question: {question}", "", f"Answer: {answer}"])
@@ -229,6 +237,7 @@ def report(state: dict) -> Brief:
         run_notes={
             "mode": state.get("mode", "Configured chat model"),
             "request": state["request"],
+            **({"approved_plan": state["approved_plan"]} if state.get("approved_plan") else {}),
             "clarifications": state["history"],
             "searches": state["searches"],
             "postings_analysed": count,
