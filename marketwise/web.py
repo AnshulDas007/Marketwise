@@ -99,7 +99,9 @@ def create_app(model: BaseChatModel | None = None, *, store: BaseStore | None = 
         run = None if fresh or sample else current_run()
         state = run.state if run else {}
         pauses = state.get("__interrupt__", [])
-        brief = MarketBrief.model_validate(state["brief"]) if state.get("brief") else saved.get(sample)
+        brief = (
+            MarketBrief.model_validate(state["brief"]) if state.get("brief") else saved.get(sample)
+        )
         session.setdefault("csrf", secrets.token_urlsafe(24))
         pause = pauses[0].value if pauses else []
         profile = preference_id()
