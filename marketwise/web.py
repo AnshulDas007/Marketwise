@@ -39,7 +39,7 @@ from .hosted import hosted_model
 from .library import OFFLINE as SAMPLES
 from .library import samples
 from .listings import listings
-from .report import Brief, skill_label
+from .report import MarketBrief, skill_label
 
 
 @dataclass
@@ -99,7 +99,7 @@ def create_app(model: BaseChatModel | None = None, *, store: BaseStore | None = 
         run = None if fresh or sample else current_run()
         state = run.state if run else {}
         pauses = state.get("__interrupt__", [])
-        brief = Brief.model_validate(state["brief"]) if state.get("brief") else saved.get(sample)
+        brief = MarketBrief.model_validate(state["brief"]) if state.get("brief") else saved.get(sample)
         session.setdefault("csrf", secrets.token_urlsafe(24))
         pause = pauses[0].value if pauses else []
         profile = preference_id()
@@ -302,7 +302,7 @@ def create_app(model: BaseChatModel | None = None, *, store: BaseStore | None = 
                 abort(404)
             if request.args.get("run", session["run"]) != session["run"]:
                 return render("A newer request replaced this brief. Open the latest result.", 409)
-            brief = Brief.model_validate(run.state["brief"])
+            brief = MarketBrief.model_validate(run.state["brief"])
         body = brief.markdown() if fmt == "md" else brief.model_dump_json(indent=2)
         return Response(
             body,
