@@ -84,6 +84,7 @@ class State(TypedDict, total=False):
     preference_id: str
     approved_plan: dict
     fresh: list[dict]
+    deferred: list[dict]
     batch_results: Annotated[list[BatchResult], operator.add]
     questions: list[str]
     history: list[dict]
@@ -106,6 +107,13 @@ SKILL_ALIASES = {
     "js": "javascript",
     "powerbi": "power bi",
 }
+
+
+def title_pattern(titles: list[str]) -> re.Pattern:
+    phrases = [re.escape(" ".join(name.split())) for name in titles if name.strip()]
+    return re.compile(
+        r"(?<!\w)(?:" + "|".join(phrases) + r")(?!\w)" if phrases else r"(?!)", re.IGNORECASE
+    )
 
 
 def supported_skills(job: dict, suggestions: list[str]) -> set[str]:
@@ -330,7 +338,22 @@ def build_graph(
             "returned": len(result["jobs"]),
             "new_ids": len(fresh),
         }
+        deferred = []
+        if not offline:
+            # An API text search can return unrelated roles that mention the job in passing.
+            primary = title_pattern([plan["title"]])
+            alternative = title_pattern(plan["variants"])
+            candidates = list(state.get("deferred", []))
+            for job in fresh:
+                title = " ".join(job["title"].split())
+                if primary.search(title):
+                    candidates.append(job)
+                elif alternative.search(title):
+                    # An ID might appear on every page. Review it once, when variants are allowed.
+                    (candidates if attempt else deferred).append(job)
+            fresh = candidates
         return {
+            "deferred": deferred,
             **({"as_of": result["as_of"]} if result.get("as_of") else {}),
             "seen": sorted(seen),
             "fresh": fresh,
@@ -344,15 +367,7 @@ def build_graph(
         if "fresh" not in state:
             return "brief"
         jobs = state["fresh"]
-        parallel = len(jobs) > 200
-        if not offline:
-            # An API text search also returns ads that mention the role only in passing.
-            titles = [state["plan"]["title"]]
-            if len(state["searches"]) > 1:
-                titles.extend(state["plan"]["variants"])
-            phrases = [re.escape(" ".join(name.split())) for name in titles if name.strip()]
-            title_match = re.compile(r"(?<!\w)(?:" + "|".join(phrases) + r")(?!\w)", re.IGNORECASE)
-            jobs = [job for job in jobs if title_match.search(" ".join(job["title"].split()))]
+        parallel = max(len(jobs), state["searches"][-1]["new_ids"]) > 200
         size = BATCH if parallel else max(1, len(jobs))
         request = state["request"]
         if state.get("approved_plan") and not offline:
