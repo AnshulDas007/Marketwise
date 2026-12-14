@@ -1,0 +1,65 @@
+name: Model integration check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/model-check.yml
+      - scripts/model_check.py
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install project dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+      - name: Start the test model on this runner only
+        run: |
+          curl --fail --location --retry 2 --silent --show-error https://github.com/ollama/ollama/releases/download/v0.40.22/ollama-linux-amd64.tar.zst -o "$RUNNER_TEMP/ollama.tar.zst"
+          echo "6145ff43ff5238ad5ff4ddec271f45ab87e6f068dd6be8c288b95417e78c4bc2  $RUNNER_TEMP/ollama.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/ollama.tar.zst" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/bin/ollama" serve >"$RUNNER_TEMP/ollama.log" 2>&1 &
+          curl --silent --fail --retry 10 --retry-connrefused http://127.0.0.1:11434/api/version
+          "$RUNNER_TEMP/bin/ollama" pull qwen3:4b
+      - name: Check tool calls, clarification, evidence and output
+        run: .venv/bin/python -m scripts.model_check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sample-briefs
+          path: runs/
+          if-no-files-found: error
+          retention-days: 1
+
+  review:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: sample-briefs
+          path: samples/generated
+      - name: Publish only the six files to a separate review branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- samples/generated/{clear,ambiguous}/{brief.json,brief.md,run.json}
+          git commit -m 'test: store model integration results for review'
+          git push origin "HEAD:refs/heads/sample-run-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
