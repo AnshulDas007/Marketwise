@@ -15,7 +15,7 @@ from langgraph.types import Command
 
 from marketwise.adzuna import jobs_tool
 from marketwise.graph import build_graph
-from marketwise.report import Brief
+from marketwise.report import MarketBrief
 
 MODEL = "qwen3:4b"
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,10 +25,14 @@ class ToolTrace(BaseCallbackHandler):
     def __init__(self):
         self.calls = []
         self.steps = 0
+        self.tokens = {"input_tokens": 0, "output_tokens": 0}
 
     def on_llm_end(self, response, **kwargs):
         self.steps += 1
-        self.calls.extend(response.generations[0][0].message.tool_calls)
+        message = response.generations[0][0].message
+        self.calls.extend(message.tool_calls)
+        for key in self.tokens:
+            self.tokens[key] += (message.usage_metadata or {}).get(key, 0)
 
 
 def restore_page(path: Path, location: str) -> dict:
@@ -48,7 +52,7 @@ def check(kind: str, prompt: str, location: str):
         model=MODEL,
         temperature=0,
         reasoning=False,
-        num_ctx=12288,
+        num_ctx=6144,
         seed=37,
         base_url="http://127.0.0.1:11434",
         client_kwargs={"timeout": 300.0},
@@ -87,7 +91,7 @@ def check(kind: str, prompt: str, location: str):
             }
             print(f"::error title={kind}::" + json.dumps(details))
             raise AssertionError("The agent stopped before producing a brief.")
-        brief = Brief.model_validate(state["brief"])
+        brief = MarketBrief.model_validate(state["brief"])
     ids = {row["id"] for row in source["page"]["jobs"]}
     assert set(brief.evidence) and set(brief.evidence) <= ids
     assert len(brief.evidence) >= 5 and len(state["searches"]) == 1
@@ -110,6 +114,7 @@ def check(kind: str, prompt: str, location: str):
         "revision": os.environ["GITHUB_SHA"],
         "evidence": f"samples/evidence/{location}.json",
         "model_responses": trace.steps,
+        "usage": trace.tokens,
         "model_tool_calls": trace.calls,
         "clarifications": brief.run_notes["clarifications"],
         "answer_source": "integration test input" if kind == "ambiguous" else None,
