@@ -5,7 +5,7 @@ Marketwise turns a hiring request into a short brief on hiring demand, advertise
 
 Startup checks the local configuration. With Adzuna credentials you can search real job ads. With a compatible remote model as well, the agent can review the ads and write a brief. Without credentials you can replay the saved examples. The recorded demonstration uses offline mode.
 
-[Open the interactive replay](https://anshuldas007.github.io/Marketwise/) · [Watch the walkthrough](walkthrough.mp4) · [Read the one-page write-up](WRITEUP.md) · [Inspect the samples](samples/README.md)
+[Open the interactive replay](https://anshuldas007.github.io/Marketwise/) · [Watch the 2:33 walkthrough](https://anshuldas007.github.io/Marketwise/walkthrough.html) · [Read the one-page write-up](WRITEUP.md) · [Inspect the samples](samples/README.md)
 
 Verified model samples
 ----------------------
@@ -110,14 +110,31 @@ Open a second terminal in the project directory.
 
 The [model integration check](.github/workflows/model-check.yml) runs on a standard [GitHub-hosted runner](https://docs.github.com/en/billing/concepts/product-billing/github-actions) for this public repository. It tests the two requests in parallel. Each runner starts Qwen3 4B and uses a temporary cache containing one archived Adzuna response. It needs no user keys, makes no new job searches over the network and shuts down with the runner. You can repeat it from **Actions → Model integration check → Run workflow**. Successful checks send six output files to a separate branch for review. Compare each run with its source page before copying the files into `samples/generated/`.
 
-The 46 local tests include checks that reconstruct the saved findings from posting IDs. The startup tests exercise the actual LangChain connector against simulated HTTP responses. They cover Bangalore, Texas and Manchester. The local graph tests use model substitutes and recorded listings. They cover a search with 205 ads, invalid responses, partial results, empty markets, cache reuse, stale forms and downloads. The [walkthrough](walkthrough.mp4) uses synthetic narration and shows the offline workflow alongside the Python code.
+The 47 local tests include checks that reconstruct the saved findings from posting IDs. The startup tests exercise the actual LangChain connector against simulated HTTP responses. They cover Bangalore, Texas and Manchester. The local graph tests use model substitutes and recorded listings. They cover a search with 205 ads, invalid responses, partial results, empty markets, cache reuse, stale forms and downloads.
+
+Walkthrough
+-----------
+
+[Watch the video with English captions](https://anshuldas007.github.io/Marketwise/walkthrough.html) or [download the MP4](walkthrough.mp4). The narration uses a synthetic voice based on my own recording.
+
+- **0:17** — Follow the two branches in the graph and see what the thread keeps.
+- **0:33** — In the offline example, I clarify the Texas request, change the target to three and approve the plan.
+- **1:02** — Inspect the model’s Austin tool call and see why the two GitHub Actions runs used cached listings.
+- **1:47** — Both drafts failed validation in each run. I show how the fallback works and why a single Bangalore salary cannot support a recommended band.
 
 GitHub Pages
 ------------
 
 [The public demo](https://anshuldas007.github.io/Marketwise/) replays saved questions, a search plan and downloadable briefs. It works without sign-in. [GitHub Pages serves static files](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). To run a fresh search, use the Python app above.
 
-Build into a new, empty folder with the virtual environment's Python. Run `python -m scripts.build_pages runs/site` and then `python -m http.server 8000 --bind 127.0.0.1 --directory runs/site`. Open [the preview](http://127.0.0.1:8000/). For publication, copy only the generated contents, including `.nojekyll`, to a clean checkout of the `gh-pages` branch. Review the changes, commit and push that branch. Pages serves its root directory. The builder refuses to mix existing files into the export.
+From the repository root, use the virtual environment's Python to build into an empty folder. Flask supports the byte ranges a browser needs to jump between video chapters.
+
+```sh
+python -m scripts.build_pages runs/site
+python -c "from flask import Flask; Flask('preview', static_folder='runs/site', static_url_path='').run(port=8000)"
+```
+
+Open the [replay](http://127.0.0.1:8000/index.html) or the [video](http://127.0.0.1:8000/walkthrough.html). For publication, copy only the generated contents, including `.nojekyll`, to a clean checkout of the `gh-pages` branch. Review the changes, commit and push that branch. Pages serves its root directory. The builder refuses to mix existing files into the export.
 
 Operating limits
 ----------------
