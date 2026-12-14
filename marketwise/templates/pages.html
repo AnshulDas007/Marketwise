@@ -1,0 +1,52 @@
+<section class="hero" aria-label="Sample walkthrough">
+  <img class="globe" src="static/globe.png" alt="" width="1254" height="1254" fetchpriority="high">
+  <div class="intro">
+    <p class="mode caption-3">Interactive replay</p>
+    <div id="choose">
+      <h1 class="heading-1" tabindex="-1">Talent market scout<span>.</span></h1>
+      <p class="lead title-2">Follow a hiring request from the first question to a market brief. These saved runs use Adzuna listings.</p>
+      <label for="scenario" class="body-4">Hiring request</label>
+      <div class="controls">
+        <div class="choice">
+          <select id="scenario">
+            {% for slug, item in saved.items() %}
+              <option value="{{ slug }}">{{ item.run_notes.request }}{% if slug in ['houston','dallas'] %} · {{ item.run_notes.location }}{% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="button-md" id="begin">Start replay {{ arrow() }}</button>
+      </div>
+      <p class="lead caption-2">For a new role or location, <a href="https://github.com/AnshulDas007/Marketwise#run-locally"><u>run the Python app</u> ↗</a>.</p>
+    </div>
+    {% for slug, item in saved.items() %}
+      {% set notes = item.run_notes %}
+      {% if notes.clarifications %}
+        <div id="{{ slug }}-questions" hidden>
+          <h1 class="heading-2" tabindex="-1">Clarify the request</h1>
+          <p class="lead title-2">{{ notes.request }}</p>
+          {% for exchange in notes.clarifications %}
+            {% for q in exchange.questions %}
+              <p class="lead body-1">{{ q }}</p>
+              <p class="caption-2">Recorded answer · {{ exchange.answers[loop.index0] }}</p>
+            {% endfor %}
+          {% endfor %}
+          <div class="plan-actions">
+            <button class="button-md" data-next="{{ slug }}-plan">Use recorded answer {{ arrow() }}</button>
+            <button class="button-sm" data-next="choose">Start over</button>
+          </div>
+        </div>
+      {% endif %}
+      <div id="{{ slug }}-plan" hidden>
+        <h1 class="heading-2" tabindex="-1">Review the search plan</h1>
+        <p class="lead title-2">{{ item.recommended_title }} in {{ notes.location }}</p>
+        <p class="lead">Target {{ notes.target }} matching ads. The first search covers {{ notes.searches[0].days }} days. If it falls short, the agent can widen the search twice.</p>
+        <p class="lead caption-2">Approval opens a saved result. {{ notes.mode }}</p>
+        <div class="plan-actions">
+          <a class="button-md" href="{{ slug }}.html">Approve and view brief {{ arrow() }}</a>
+          <button class="button-sm" data-next="choose">Cancel</button>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+<script defer src="static/pages.js"></script>
