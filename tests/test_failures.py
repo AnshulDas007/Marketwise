@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import httpx
 from langchain_core.messages import AIMessage
@@ -7,7 +7,7 @@ from test_workflow import advert, mock_provider
 
 from marketwise.adzuna import jobs_tool
 from marketwise.graph import build_graph
-from marketwise.report import Brief
+from marketwise.report import Brief, EvidenceChoice
 
 
 @patch.dict("os.environ", {"ADZUNA_APP_ID": "test", "ADZUNA_APP_KEY": "test"})
@@ -93,6 +93,25 @@ class FailureTests(unittest.TestCase):
         self.assertNotIn("brief", state)
         self.assertEqual(writer.invoke.call_count, 2)
         self.assertEqual(len(state["searches"]), 1)
+
+    def test_constrained_writer_can_recover_without_more_searches(self):
+        model, _ = mock_provider()
+        writer = model.with_structured_output(Brief)
+        writer.invoke.side_effect = ValueError("Invalid summary")
+        select = model.with_structured_output.side_effect
+        picker = Mock()
+        picker.invoke.return_value = EvidenceChoice(lead="skills", outlook_basis="employer count")
+        model.with_structured_output.side_effect = lambda schema: (
+            picker if schema is EvidenceChoice else select(schema)
+        )
+        rows = [advert(i) for i in range(25)]
+        state = self.execute(model, lambda r: httpx.Response(200, json={"results": rows}))
+        self.assertEqual(len(state["searches"]), 1)
+        self.assertEqual(writer.invoke.call_count, 2)
+        self.assertEqual(picker.invoke.call_count, 1)
+        self.assertIn("PostgreSQL", state["brief"]["summary"])
+        self.assertIn("35,000", state["brief"]["summary"])
+        self.assertIn("evidence_choice", state["brief"]["run_notes"])
 
     def test_invalid_summary_retries(self):
         model, _ = mock_provider()
