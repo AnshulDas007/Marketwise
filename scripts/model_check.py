@@ -129,6 +129,7 @@ def check(kind: str, prompt: str, location: str):
         "evidence": f"samples/evidence/{location}.json",
         "model_responses": trace.steps,
         "usage": trace.tokens,
+        "evidence_choice": brief.run_notes.get("evidence_choice"),
         "model_tool_calls": trace.calls,
         "clarifications": brief.run_notes["clarifications"],
         "answer_source": "integration test input" if kind == "ambiguous" else None,
