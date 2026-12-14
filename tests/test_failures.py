@@ -76,6 +76,24 @@ class FailureTests(unittest.TestCase):
                         "The model could not produce a validated brief.", state["warnings"]
                     )
 
+    def test_rejects_demand_claims_without_enough_support(self):
+        model, _ = mock_provider()
+        writer = model.with_structured_output(Brief)
+        write = writer.invoke.side_effect
+
+        def draft(messages):
+            result = write(messages)
+            return result.model_copy(
+                update={"outlook_reason": "Strong hiring demand across the market"}
+            )
+
+        writer.invoke.side_effect = draft
+        rows = [advert(i) for i in range(25)]
+        state = self.execute(model, lambda r: httpx.Response(200, json={"results": rows}))
+        self.assertNotIn("brief", state)
+        self.assertEqual(writer.invoke.call_count, 2)
+        self.assertEqual(len(state["searches"]), 1)
+
     def test_invalid_summary_retries(self):
         model, _ = mock_provider()
         writer = model.with_structured_output(Brief)
