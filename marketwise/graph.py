@@ -87,6 +87,7 @@ class State(TypedDict, total=False):
     deferred: list[dict]
     batch_results: Annotated[list[BatchResult], operator.add]
     questions: list[str]
+    question_source: str
     history: list[dict]
     searches: list[dict]
     seen: list[str]
@@ -172,6 +173,24 @@ def build_graph(
 
     def intake(state: State) -> dict:
         history = state.get("history", [])
+        broad = not history and re.fullmatch(
+            r"(?:senior |junior )?(engineer|developer|analyst|designer|manager|specialist)"
+            r"(?:(?:\s*,\s*|\s+in\s+)([^,;]+))?",
+            state["request"].strip(),
+            re.IGNORECASE,
+        )
+        guidance = ""
+        if broad:
+            guidance = (
+                " This role lacks a discipline. Return a question about the specialty and "
+                "geographic scope. Do not invent a job title or city."
+            )
+        elif history:
+            guidance = (
+                " The second list contains the user's answers. Use the most recent answer "
+                "as the final role and location. Return an empty questions list if it "
+                "provides a specific role and city."
+            )
         try:
             details = invoke_model(
                 intake_model,
@@ -187,16 +206,27 @@ def build_graph(
                             "in preference to the original. If both are clear return questions=[]. "
                             "For a broad role like Engineer in Texas, "
                             "clarify the discipline and whether to search statewide or in a specific city."
+                            + guidance
                         ),
                     ),
                     ("human", json.dumps([state["request"], history])),
                 ],
             )
         except (ValueError, RuntimeError):
-            return failed_intake(
-                state, "The model could not interpret this request. Retry the run."
+            if not broad:
+                return failed_intake(
+                    state, "The model could not interpret this request. Retry the run."
+                )
+            details = Intake(
+                title=broad[1], location=broad[2] or "", country=None, variants=[], questions=[]
             )
         questions = list(details.questions)
+        if broad and not questions:
+            area = broad[2]
+            scope = f"all of {area} or a particular city" if area else "which location"
+            questions = [
+                f"Which {broad[1].lower()} specialism should I search for, and should I cover {scope}?"
+            ]
         if not details.country or not details.title.strip() or not details.location.strip():
             questions = questions or [
                 "Which role and location in India, the US or the UK should I search?"
@@ -205,6 +235,7 @@ def build_graph(
         return {
             "plan": details.model_dump(),
             "questions": questions,
+            "question_source": "model" if details.questions else "intake validation",
             "history": history,
             "target": state.get("target", TARGET),
             "stop": stop,
@@ -222,7 +253,14 @@ def build_graph(
         ):
             raise ValueError("Supply one answer for each clarification question.")
         return {
-            "history": [*state["history"], {"questions": state["questions"], "answers": answers}]
+            "history": [
+                *state["history"],
+                {
+                    "questions": state["questions"],
+                    "answers": answers,
+                    **({} if offline else {"source": state["question_source"]}),
+                },
+            ]
         }
 
     def approve(state: State) -> dict:
