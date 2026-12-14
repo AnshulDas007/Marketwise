@@ -145,7 +145,7 @@
           {% for slug, item in saved.items() %}
           {% set notes = item.run_notes %}
           {% set percent = (notes.pay_disclosures / notes.postings_analysed * 100) | round | int %}
-          <a class="row entry title-4" aria-label="Open {{ item.recommended_title }} in {{ notes.location }}, {{ notes.postings_analysed }} {{ 'match' if notes.postings_analysed == 1 else 'matches' }}, {{ percent }}% disclosed pay, annual median {{ notes.median_pay or 'unavailable' }}" href="{{ url_for('sample_brief', slug=slug) }}">
+          <a class="row entry title-4" aria-label="Open {{ 'model-generated' if slug.startswith('model-') else 'offline' }} {{ item.recommended_title }} in {{ notes.location }}, {{ notes.postings_analysed }} {{ 'match' if notes.postings_analysed == 1 else 'matches' }}, {{ percent }}% disclosed pay, annual median {{ notes.median_pay or 'unavailable' }}" href="{{ url_for('sample_brief', slug=slug) }}">
             <span class="role body-1"><span class="document" aria-hidden="true"></span>{{ item.recommended_title }}{% if slug.startswith("model-") %}<small>LLM</small>{% endif %}</span>
             <span class="city">{{ notes.location }}</span>
             <span class="matches">{{ notes.postings_analysed }} <span class="mobile">{{ 'match' if notes.postings_analysed == 1 else 'matches' }}</span></span>
@@ -165,7 +165,7 @@
         <p>This site replays saved searches. Pick a request to see its recorded answers, search plan and evidence. Approving the plan opens the saved brief. Nothing is sent to an API.</p>
         <p>The Python app accepts new requests, saves your answers in LangGraph and lets you edit a plan before searching. <a href="https://github.com/AnshulDas007/Marketwise#run-locally">View setup instructions ↗</a></p>
         {% else %}
-        <p>Choose London to go straight to a data analyst brief. Texas pauses so you can choose software engineering in Austin, civil engineering in Houston or mechanical engineering in Dallas. The sample table opens all four briefs directly.</p>
+        <p>Choose London to go straight to a data analyst brief. Texas pauses so you can choose software engineering in Austin, civil engineering in Houston or mechanical engineering in Dallas. The table opens saved briefs directly.</p>
         <p>Offline test mode replays recorded listings. A live brief needs a hosted model and Adzuna access.{% if not live %} Live research is unavailable in this session.{% endif %} A listings search lets you check the job title, city and country before spending an Adzuna request.</p>
         {% endif %}
         <p>Each ad counts once by ID. The brief shows which employers and skills appear most often. Salary figures use the midpoint of each comparable annual range.</p>
