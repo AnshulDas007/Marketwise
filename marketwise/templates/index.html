@@ -42,7 +42,7 @@
   <a class="skip" href="#workspace">Skip to workspace</a>
   <header class="wrap">
     <nav aria-label="Main">
-      <a class="brand heading-5" href="/new">
+      <a class="brand heading-5" href="{{ 'index.html' if pages else '/new' }}">
         <img src="{{ url_for('static', filename='mark.svg') }}" alt="" width="36" height="32">Marketwise
       </a>
       <a class="title-4 glass guide" href="#method" data-method>How it works</a>
@@ -51,7 +51,9 @@
   </header>
   <main class="wrap" id="workspace">
     {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
-    {% if lookup is defined %}
+    {% if pages and not brief %}
+      {% include "pages.html" %}
+    {% elif lookup is defined %}
       {% include "listings.html" %}
     {% elif brief %}
       {% include "brief.html" %}
@@ -132,7 +134,8 @@
           </div>
         </div>
       </section>
-      {% if not run %}
+    {% endif %}
+    {% if not run and not brief and lookup is not defined %}
       <section class="library" aria-labelledby="samples">
         <h2 id="samples" class="heading-5">Sample briefs</h2>
         <div class="sheet">
@@ -143,7 +146,7 @@
           {% set notes = item.run_notes %}
           {% set percent = (notes.pay_disclosures / notes.postings_analysed * 100) | round | int %}
           <a class="row entry title-4" aria-label="Open {{ item.recommended_title }} in {{ notes.location }}, {{ notes.postings_analysed }} {{ 'match' if notes.postings_analysed == 1 else 'matches' }}, {{ percent }}% disclosed pay, annual median {{ notes.median_pay or 'unavailable' }}" href="{{ url_for('sample_brief', slug=slug) }}">
-            <span class="role body-1"><span class="document" aria-hidden="true"></span>{{ item.recommended_title }}</span>
+            <span class="role body-1"><span class="document" aria-hidden="true"></span>{{ item.recommended_title }}{% if slug.startswith("model-") %}<small>LLM</small>{% endif %}</span>
             <span class="city">{{ notes.location }}</span>
             <span class="matches">{{ notes.postings_analysed }} <span class="mobile">{{ 'match' if notes.postings_analysed == 1 else 'matches' }}</span></span>
             <span class="share"><meter min="0" max="100" value="{{ percent }}" aria-label="Pay disclosed"></meter>{{ percent }}%</span>
@@ -152,15 +155,19 @@
           </a>
           {% endfor %}
         </div>
-        <p class="caption-2">Annual medians use salary midpoints. Austin has two comparable salaries and Dallas has one.</p>
+        <p class="caption-2">Annual medians use salary midpoints. {% if has_models %}Rows marked LLM use a hosted test run. Other rows use scripted decisions.{% else %}These examples use scripted decisions and saved Adzuna pages.{% endif %}</p>
       </section>
-      {% endif %}
     {% endif %}
     <details id="method">
       <summary class="title-3">How it works</summary>
       <div>
+        {% if pages %}
+        <p>This site replays saved searches. Pick a request to see its recorded answers, search plan and evidence. Approving the plan opens the saved brief. Nothing is sent to an API.</p>
+        <p>The Python app accepts new requests, saves your answers in LangGraph and lets you edit a plan before searching. <a href="https://github.com/AnshulDas007/Marketwise#run-locally">View setup instructions ↗</a></p>
+        {% else %}
         <p>Choose London to go straight to a data analyst brief. Texas pauses so you can choose software engineering in Austin, civil engineering in Houston or mechanical engineering in Dallas. The sample table opens all four briefs directly.</p>
         <p>Offline test mode replays recorded listings. A live brief needs a hosted model and Adzuna access.{% if not live %} Live research is unavailable in this session.{% endif %} A listings search lets you check the job title, city and country before spending an Adzuna request.</p>
+        {% endif %}
         <p>Each ad counts once by ID. The brief shows which employers and skills appear most often. Salary figures use the midpoint of each comparable annual range.</p>
         <p>Confidence depends on the number of supporting ads. Fewer than 10 gives low confidence, 10 to 29 gives medium and 30 or more gives high. Counts describe the sample, which can miss parts of the market.</p>
       </div>
