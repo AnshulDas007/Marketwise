@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from marketwise.report import Brief
+from marketwise.report import MarketBrief
 from scripts.build_pages import build
 
 
@@ -25,7 +25,7 @@ class PagesTests(unittest.TestCase):
                     self.assertTrue((site / link).is_file(), link)
             runs = []
             for path in site.glob("*/brief.json"):
-                brief = Brief.model_validate(json.loads(path.read_text(encoding="utf-8")))
+                brief = MarketBrief.model_validate(json.loads(path.read_text(encoding="utf-8")))
                 self.assertEqual(
                     brief.markdown(), path.with_suffix(".md").read_text(encoding="utf-8")
                 )
