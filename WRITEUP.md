@@ -1,30 +1,28 @@
 How Marketwise builds a hiring brief
 ===================================
 
-Marketwise turns a hiring request into a brief on demand, pay and skills. In the [Austin search](samples/offline/ambiguous/brief.md), 25 ads matched the role, but only two disclosed comparable annual pay. Their median midpoint was USD 152,000. I’d ask for more evidence before using that figure to set a budget.
+Ten [Bangalore data analyst ads](samples/generated/clear/brief.md) matched the request. Only one gave a comparable annual salary. Its midpoint was INR 1,450,000. I’d ask for more evidence before recommending a salary band.
 
 Architecture
 ------------
 
-Flask gives each request a LangGraph thread. Its [typed state](marketwise/graph.py#L41-L59) keeps the request, answers, search plan and findings together. The graph tracks every ad it has seen separately from those it accepts. That way, a page of duplicates can’t satisfy the search target.
+Flask starts a LangGraph thread. The [typed state](marketwise/graph.py#L77-L99) keeps the request, search plan and results together. The graph tracks every ID it sees separately from those it accepts. Duplicate ads cannot inflate the count.
 
-The live workflow expects a chat model to propose a query for the [Adzuna tool](marketwise/adzuna.py#L99-L116). Python checks the query against the plan. The model reviews new ads in batches of 12 for relevance and skills. If too few qualify, the graph widens the window from 14 to 30 days, then to 90.
+On [GitHub Actions](https://github.com/AnshulDas007/Marketwise/actions/runs/49226894109), Qwen3 4B called the [Adzuna tool](marketwise/adzuna.py) against archived pages. The graph checked the query against the plan. It filtered titles before sending batches of 12 ads to the model for relevance and skills. Above 200 new ads, LangGraph Send distributes work across up to four workers.
 
-Python calculates pay and counts each skill once per ad. If the model changes a figure, the [brief writer](marketwise/graph.py#L334-L376) gives it one more attempt without fetching the ads again. One [Pydantic record](marketwise/report.py#L14-L35) supplies both JSON and Markdown.
+Python calculates the figures and counts each skill once per ad. Both runs rejected two model drafts. The model then chose the focus and Python wrote the sentences from verified figures. One [Pydantic record](marketwise/report.py) supplies both downloads.
 
 Human in the loop
 -----------------
 
-“Engineer in Texas” could mean a civil engineer in Houston or a software engineer in Austin. The graph calls `interrupt()` before fetching ads so the user can choose a discipline and city. An in-memory checkpoint saves the thread. Flask sends the answer back with [`Command(resume=answers)`](marketwise/web.py#L179-L199). Intake reads it alongside the original request. “Data analyst in London, UK” skips the pause.
+Bangalore skipped clarification. For [“Engineer, Texas”](samples/generated/ambiguous/run.json), the model asked about the discipline and location. The graph called `interrupt()` before searching. An in-memory checkpoint kept the thread. The test resumed it with `Command(resume=...)` and the answers “Software engineer” and “Austin”. The [web app](marketwise/web.py) also offers plan review, cancellation and an optional saved target.
 
 Failure modes
 -------------
 
-In [Dallas](samples/offline/dallas/brief.md), neither retry added a new ID. The brief flags the shortfall and withholds a salary band because only one ad matched. A rate limit stops further calls. If no matches survive review, the graph stops without predicting an outlook.
-
-I assign low confidence when fewer than 10 ads support a finding, medium for 10–29 and high for 30 or more. These cutoffs flag thin samples. Even a large sample says little about candidate supply. A truncated listing can also hide an hourly rate and distort the annual median.
+When too few ads match, the graph widens the window from 14 days to 30, then 90. A rate limit stops further calls. Zero matches means no outlook. Fewer than ten supporting ads gives low confidence, ten to 29 medium and 30 or more high. These thresholds flag thin samples. Ads cannot establish candidate supply.
 
 What’s next
 -----------
 
-The [published examples](samples/README.md) replay saved Adzuna listings with scripted decisions. The tests use substitutes for the model. I’d run “Data Analyst, Bangalore” and “Engineer, Texas” with a hosted model, check its selections against a manual review and record latency and token use.
+In Austin the model mistook “Oracle PD”, an internal programme, for a skill. The phrase appeared in two ads, so literal verification missed the error. I’d compare role and skill decisions with independent human reviews. The [public demo](https://anshuldas007.github.io/Marketwise/) shows saved searches. A fresh interview run needs a connected model.
