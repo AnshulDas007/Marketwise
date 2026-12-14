@@ -262,7 +262,16 @@ form .caption-2, .library .caption-2 { margin-top: 12px; color: #a2a3ac; }
 .entry:is(:hover, :focus-visible) :is(.role, .arrow, .city) { color: var(--highlight); }
 .entry:is(:hover, :focus-visible) .document { border-color: currentColor; }
 .entry .arrow { color: var(--silver); justify-self: end; }
-.role { gap: 12px; color: var(--chrome); }
+.role { gap: 12px; color: var(--chrome); flex-wrap: wrap; row-gap: 4px; }
+.role small {
+  color: #ff9bab;
+  border: 1px solid #793948;
+  border-radius: 20px;
+  padding: 1px 7px;
+  font: 600 .6875rem/1rem Geist, sans-serif;
+  letter-spacing: .04em;
+}
+.brief .lead + .caption-2 { margin-top: 12px; }
 .role, .city { transition: color .3s var(--curve); }
 .document {
   width: 16px;
