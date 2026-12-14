@@ -1,6 +1,12 @@
 {% macro arrow() -%}
   <span aria-hidden="true" class="arrow">→</span>
 {%- endmacro %}
+{% macro review_option(mode) %}
+  <label class="check body-4">
+    <input type="checkbox" name="review_plan" value="yes" {% if remembered[mode] %}checked{% endif %}>
+    Review the search plan first
+  </label>
+{% endmacro %}
 {% macro offline_form() %}
   <form action="/start" method="post">
     <input type="hidden" name="csrf" value="{{ session.csrf }}">
@@ -14,6 +20,7 @@
       </div>
       <button class="button-md">Start research {{ arrow() }}</button>
     </div>
+    {{ review_option('offline') }}
     <p class="caption-2" id="mode-note">Saved Adzuna listings · Scripted decisions</p>
   </form>
 {% endmacro %}
@@ -22,7 +29,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if lookup is defined %}Adzuna listings{% elif brief %}{{ brief.recommended_title }} in {{ brief.run_notes.location }}{% elif questions %}Clarify your request{% else %}Talent market scout{% endif %} | Marketwise</title>
+  <title>{% if lookup is defined %}Adzuna listings{% elif brief %}{{ brief.recommended_title }} in {{ brief.run_notes.location }}{% elif proposal %}Review the plan{% elif questions %}Clarify your request{% else %}Talent market scout{% endif %} | Marketwise</title>
   <meta name="description" content="Compare hiring demand, advertised salaries and skills in job listings. Download the market brief and check its evidence.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#050506">
@@ -59,7 +66,9 @@
             {% elif can_search %}Adzuna listings only
             {% else %}Offline test mode{% endif %}
           </p>
-          {% if questions %}
+          {% if proposal %}
+            {% include "plan.html" %}
+          {% elif questions %}
             <h1 class="heading-2" id="title">Clarify the request</h1>
             <p class="lead title-2">“{{ state.request }}”</p>
             <form method="post" action="/resume">
@@ -101,6 +110,7 @@
                 <input type="hidden" name="scenario" value="live">
                 <label class="body-4" for="req">{{ 'Role, location and hiring requirements' if live else 'Job title and location' }}</label>
                 <textarea id="req" name="request" required minlength="3" maxlength="2000" placeholder="Data Analyst, Bangalore">{{ request.form.get('request', '') }}</textarea>
+                {% if live %}{{ review_option('agent') }}{% endif %}
                 <button class="button-md">{{ 'Run live search' if live else 'Review search' }} {{ arrow() }}</button>
               </form>
               <details>
@@ -109,6 +119,12 @@
               </details>
             {% else %}
               {{ offline_form() }}
+            {% endif %}
+            {% if remembered.agent or remembered.offline %}
+              <form method="post" action="/forget">
+                <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                <button class="button-sm">Forget saved targets</button>
+              </form>
             {% endif %}
           {% endif %}
           <div class="loading" role="status" hidden>
