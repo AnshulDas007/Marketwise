@@ -1,151 +1,175 @@
 WEBVTT
 
-00:00.400 --> 00:04.005
-Hi, I'm Anshul Das, and I'll walk you through Marketwise.
+00:00:00.400 --> 00:00:04.005
+Hi, I'm Anshul Das, and I'll
+walk you through Marketwise.
 
-00:04.005 --> 00:07.609
-It's a hiring research agent that I built using LangGraph.
+00:00:04.005 --> 00:00:07.609
+It's a hiring research agent
+that I built using LangGraph.
 
-00:08.100 --> 00:11.162
-Say a recruiter asks for an engineer in Texas.
+00:00:08.100 --> 00:00:11.162
+Say a recruiter asks for
+an engineer in Texas.
 
-00:11.162 --> 00:15.244
-A civil engineer in Houston and a software engineer in Austin are
+00:00:11.162 --> 00:00:14.650
+A civil engineer in Houston and
+a software engineer in Austin
 
-00:15.244 --> 00:16.265
-very different searches.
+00:00:14.650 --> 00:00:16.265
+are very different searches.
 
-00:16.733 --> 00:18.657
+00:00:16.733 --> 00:00:18.657
 Here's how I handle that.
 
-00:18.657 --> 00:20.580
+00:00:18.657 --> 00:00:20.580
 The graph starts with intake.
 
-00:20.580 --> 00:23.273
+00:00:20.580 --> 00:00:23.273
 A clear request goes straight to search.
 
-00:23.273 --> 00:25.581
+00:00:23.273 --> 00:00:25.581
 An ambiguous one pauses for clarification.
 
-00:26.067 --> 00:28.432
+00:00:26.067 --> 00:00:28.432
 In the code, State is a typed dictionary.
 
-00:28.432 --> 00:30.206
+00:00:28.432 --> 00:00:30.206
 It keeps the request, the answers,
 
-00:30.206 --> 00:32.276
+00:00:30.206 --> 00:00:32.276
 and the plan together on one thread.
 
-00:32.767 --> 00:37.052
-I'll use the offline example in the local app to show both
+00:00:32.767 --> 00:00:37.155
+I'll use the offline example in
+the local app to show both pauses.
 
-00:37.052 --> 00:39.195
-pauses. I'll choose engineer in Texas,
+00:00:37.155 --> 00:00:39.195
+I'll choose engineer in Texas,
 
-00:39.195 --> 00:40.981
+00:00:39.195 --> 00:00:40.981
 and turn on plan review.
 
-00:41.467 --> 00:44.195
+00:00:41.467 --> 00:00:44.195
 The graph stops before it fetches any ads.
 
-00:44.195 --> 00:47.606
-I'll choose software engineering in Austin and submit my answer.
+00:00:44.195 --> 00:00:47.606
+I'll choose software engineering
+in Austin and submit my answer.
 
-00:48.100 --> 00:50.711
+00:00:48.100 --> 00:00:50.711
 This is where interrupt pauses the graph.
 
-00:50.711 --> 00:55.187
-An in-memory checkpoint lets Flask resume the same thread with my answer.
+00:00:50.711 --> 00:00:55.187
+An in-memory checkpoint lets Flask
+resume the same thread with my answer.
 
-00:55.667 --> 00:58.199
+00:00:55.667 --> 00:00:58.199
 I can now change the target to three,
 
-00:58.199 --> 00:59.466
+00:00:58.199 --> 00:00:59.466
 or cancel the search.
 
-00:59.466 --> 01:01.998
-I'll save my preference and approve this plan.
+00:00:59.466 --> 00:01:01.998
+I'll save my preference
+and approve this plan.
 
-01:02.467 --> 01:06.148
-I ran both examples on GitHub Actions with an open model.
+00:01:02.467 --> 00:01:06.148
+I ran both examples on GitHub
+Actions with an open model.
 
-01:06.148 --> 01:08.825
+00:01:06.148 --> 00:01:08.825
 Each test used a saved page of listings,
 
-01:08.825 --> 01:11.836
-so I could repeat it without another API call.
+00:01:08.825 --> 00:01:11.836
+so I could repeat it
+without another API call.
 
-01:12.333 --> 01:16.068
-For a real model run, I bind the Adzuna search tool to
+00:01:12.333 --> 00:01:16.350
+For a real model run, I bind the
+Adzuna search tool to the model
 
-01:16.068 --> 01:19.181
-the model and validate its arguments before spending any quota.
+00:01:16.350 --> 00:01:19.181
+and validate its arguments
+before spending any quota.
 
-01:19.667 --> 01:21.593
+00:01:19.667 --> 00:01:21.593
 Here's the actual tool call.
 
-01:21.593 --> 01:25.446
-After two questions, the model chose software engineer in Austin.
+00:01:21.593 --> 00:01:25.446
+After two questions, the model
+chose software engineer in Austin.
 
-01:25.446 --> 01:28.914
-The tool read fifty real ads from the cache.
+00:01:25.446 --> 00:01:28.914
+The tool read fifty real
+ads from the cache.
 
-01:29.400 --> 01:31.437
+00:01:29.400 --> 00:01:31.437
 I count each posting ID once.
 
-01:31.437 --> 01:35.511
-If too few match, I widen the search from fourteen days to
+00:01:31.437 --> 00:01:33.735
+If too few match, I widen the search
 
-01:35.511 --> 01:36.530
-thirty, then ninety.
+00:01:33.735 --> 00:01:36.530
+from fourteen days to thirty, then ninety.
 
-01:37.000 --> 01:42.268
-Above two hundred new ads, LangGraph distributes batches across four workers.
+00:01:37.000 --> 00:01:42.268
+Above two hundred new ads, LangGraph
+distributes batches across four workers.
 
-01:42.268 --> 01:45.142
+00:01:42.268 --> 00:01:45.142
 The model reviews relevance and skills.
 
-01:45.142 --> 01:47.057
+00:01:45.142 --> 00:01:47.057
 Python calculates the numbers.
 
-01:47.533 --> 01:51.422
-Both the JSON file and the Markdown report come from the same record.
+00:01:47.533 --> 00:01:50.330
+This is the typed schema
+for the final brief.
 
-01:51.422 --> 01:55.012
-Both the JSON file and the Markdown report come from the same
+00:01:50.330 --> 00:01:54.220
+Both the JSON file and the Markdown
+report come from the same record.
 
-01:54.600 --> 01:57.229
+00:01:54.600 --> 00:01:57.229
 I use Pydantic to validate the brief.
 
-01:57.229 --> 01:59.857
-In both runs, two drafts failed validation.
+00:01:57.229 --> 00:01:59.857
+In both runs, two drafts
+failed validation.
 
-01:59.857 --> 02:02.110
+00:01:59.857 --> 00:02:02.110
 So the model chose the focus,
 
-02:02.110 --> 02:05.490
-and Python wrote the final sentences from the evidence.
+00:02:02.110 --> 00:02:05.490
+and Python wrote the final
+sentences from the evidence.
 
-02:05.967 --> 02:08.301
+00:02:05.967 --> 00:02:08.301
 Look at Bangalore. Ten ads matched,
 
-02:08.301 --> 02:11.025
+00:02:08.301 --> 00:02:11.025
 but only one gave a comparable salary.
 
-02:11.025 --> 02:14.527
-That's too little evidence to recommend a salary band.
+00:02:11.025 --> 00:02:14.527
+That's too little evidence
+to recommend a salary band.
 
-02:15.000 --> 02:19.038
-Here's one limitation. The model picked up Oracle PD as a skill,
+00:02:15.000 --> 00:02:19.038
+Here's one limitation. The model
+picked up Oracle PD as a skill,
 
-02:19.038 --> 02:22.066
-but the ads actually refer to an internal programme.
+00:02:19.038 --> 00:02:22.066
+but the ads actually refer
+to an internal programme.
 
-02:22.533 --> 02:26.173
-The JSON file links each finding to its posting IDs.
+00:02:22.533 --> 00:02:26.173
+The JSON file links each
+finding to its posting IDs.
 
-02:26.173 --> 02:30.176
-You can download both briefs and explore the code on GitHub.
+00:02:26.173 --> 00:02:30.176
+You can download both briefs
+and explore the code on GitHub.
 
-02:30.176 --> 02:31.268
+00:02:30.176 --> 00:02:31.268
 Thanks for watching.
