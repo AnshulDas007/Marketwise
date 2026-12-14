@@ -1,0 +1,232 @@
+{
+  "summary": "The Software engineer in Austin sample includes ads from Oracle and Deloitte. None of the ads gave a comparable annual range, so the sample cannot support a salary band.",
+  "hiring_outlook": "Competitive",
+  "outlook_reason": "The sample includes 13 postings and 7 distinct named employers.",
+  "insights": [
+    {
+      "finding": "13 postings matched the role after removing duplicate IDs.",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6002956991",
+        "6002718685",
+        "6002718616",
+        "6002718582",
+        "6002718407",
+        "6002709254",
+        "6002709246",
+        "6002709028",
+        "6002708715",
+        "6002707984",
+        "6002705421",
+        "6002542882",
+        "6002443309"
+      ],
+      "support": 13
+    },
+    {
+      "finding": "Ads posted in the past seven days: 13 of 13.",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6002956991",
+        "6002718685",
+        "6002718616",
+        "6002718582",
+        "6002718407",
+        "6002709254",
+        "6002709246",
+        "6002709028",
+        "6002708715",
+        "6002707984",
+        "6002705421",
+        "6002542882",
+        "6002443309"
+      ],
+      "support": 13
+    },
+    {
+      "finding": "Oracle appears in 4 postings.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6002718685",
+        "6002718616",
+        "6002718582",
+        "6002718407"
+      ],
+      "support": 4
+    },
+    {
+      "finding": "Deloitte appears in 4 postings.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6002709254",
+        "6002709246",
+        "6002709028",
+        "6002708715"
+      ],
+      "support": 4
+    },
+    {
+      "finding": "DataAnnotation appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6002956991"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Employers disclosed pay in 0 of 13 postings (0%).",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6002956991",
+        "6002718685",
+        "6002718616",
+        "6002718582",
+        "6002718407",
+        "6002709254",
+        "6002709246",
+        "6002709028",
+        "6002708715",
+        "6002707984",
+        "6002705421",
+        "6002542882",
+        "6002443309"
+      ],
+      "support": 13
+    },
+    {
+      "finding": "Comparable annual ranges: 0 of 13 postings.",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6002956991",
+        "6002718685",
+        "6002718616",
+        "6002718582",
+        "6002718407",
+        "6002709254",
+        "6002709246",
+        "6002709028",
+        "6002708715",
+        "6002707984",
+        "6002705421",
+        "6002542882",
+        "6002443309"
+      ],
+      "support": 13
+    },
+    {
+      "finding": "Appian platform appears in 2 postings.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6002709254",
+        "6002708715"
+      ],
+      "support": 2
+    },
+    {
+      "finding": "Generative ai appears in 2 postings.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6002709246",
+        "6002709028"
+      ],
+      "support": 2
+    },
+    {
+      "finding": "Oracle cloud infrastructure (oci) appears in 2 postings.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6002718685",
+        "6002443309"
+      ],
+      "support": 2
+    },
+    {
+      "finding": "Oracle pd appears in 2 postings.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6002718616",
+        "6002718582"
+      ],
+      "support": 2
+    },
+    {
+      "finding": "Ai tools appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6002718407"
+      ],
+      "support": 1
+    }
+  ],
+  "recommended_title": "Software engineer",
+  "salary_band": "Insufficient comparable pay evidence",
+  "priority_skills": [
+    "appian platform",
+    "generative ai",
+    "oracle cloud infrastructure (oci)",
+    "oracle pd",
+    "ai tools"
+  ],
+  "run_notes": {
+    "mode": "GitHub-hosted integration run with qwen3:4b and archived Adzuna data. After validation failed, the model selected the focus and Python rendered the wording from verified figures.",
+    "request": "Engineer, Texas",
+    "clarifications": [
+      {
+        "questions": [
+          "What engineering discipline are you looking for (e.g., civil, mechanical, electrical)?",
+          "Should the search be statewide in Texas or in a specific city within Texas?"
+        ],
+        "answers": [
+          "Software engineer",
+          "Austin"
+        ],
+        "source": "model"
+      }
+    ],
+    "searches": [
+      {
+        "title": "Software engineer",
+        "location": "Austin",
+        "country": "us",
+        "days": 14,
+        "pages": 1,
+        "returned": 50,
+        "new_ids": 50
+      }
+    ],
+    "postings_analysed": 13,
+    "location": "Austin",
+    "target": 5,
+    "pay_disclosures": 0,
+    "comparable_salaries": 0,
+    "median_pay": null,
+    "warnings": [],
+    "as_of": "2026-12-14T05:25:57.190168+00:00",
+    "assumptions": [
+      "The first pass requires the role phrase in the title. Wider searches also allow the plan's title variants.",
+      "The search uses local pay in USD. No currency conversion was applied.",
+      "Each annual range contributes its midpoint. Estimates and shorter pay periods are excluded.",
+      "The outlook uses demand in this sample. The ads provide no measure of candidate supply."
+    ],
+    "evidence_choice": {
+      "lead": "employers",
+      "outlook_basis": "employer count"
+    }
+  },
+  "evidence": {
+    "6002956991": "https://www.adzuna.com/details/6002956991",
+    "6002718685": "https://www.adzuna.com/details/6002718685",
+    "6002718616": "https://www.adzuna.com/details/6002718616",
+    "6002718582": "https://www.adzuna.com/details/6002718582",
+    "6002718407": "https://www.adzuna.com/details/6002718407",
+    "6002709254": "https://www.adzuna.com/details/6002709254",
+    "6002709246": "https://www.adzuna.com/details/6002709246",
+    "6002709028": "https://www.adzuna.com/details/6002709028",
+    "6002708715": "https://www.adzuna.com/details/6002708715",
+    "6002707984": "https://www.adzuna.com/details/6002707984",
+    "6002705421": "https://www.adzuna.com/details/6002705421",
+    "6002542882": "https://www.adzuna.com/details/6002542882",
+    "6002443309": "https://www.adzuna.com/details/6002443309"
+  },
+  "source": "The Adzuna API — https://www.adzuna.co.uk/"
+}

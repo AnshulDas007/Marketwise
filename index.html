@@ -41,9 +41,11 @@
         <div class="choice">
           <select id="scenario">
             
-              <option value="clear">Data analyst in London, UK</option>
+              <option value="model-clear">Data Analyst, Bangalore</option>
             
-              <option value="ambiguous">Engineer in Texas</option>
+              <option value="model-ambiguous">Engineer, Texas</option>
+            
+              <option value="clear">Data analyst in London, UK</option>
             
               <option value="houston">Engineer in Texas · Houston</option>
             
@@ -58,6 +60,50 @@
     
       
       
+      <div id="model-clear-plan" hidden>
+        <h1 class="heading-2" tabindex="-1">Review the search plan</h1>
+        <p class="lead title-2">Data Analyst in Bangalore</p>
+        <p class="lead">Target 5 matching ads. The first search covers 14 days. If it falls short, the agent can widen the search twice.</p>
+        <p class="lead caption-2">Approval opens a saved result. GitHub-hosted integration run with qwen3:4b and archived Adzuna data. After validation failed, the model selected the focus and Python rendered the wording from verified figures.</p>
+        <div class="plan-actions">
+          <a class="button-md" href="model-clear.html">Approve and view brief <span aria-hidden="true" class="arrow">→</span></a>
+          <button class="button-sm" data-next="choose">Cancel</button>
+        </div>
+      </div>
+    
+      
+      
+        <div id="model-ambiguous-questions" hidden>
+          <h1 class="heading-2" tabindex="-1">Clarify the request</h1>
+          <p class="lead title-2">Engineer, Texas</p>
+          
+            
+              <p class="lead body-1">What engineering discipline are you looking for (e.g., civil, mechanical, electrical)?</p>
+              <p class="caption-2">Recorded answer · Software engineer</p>
+            
+              <p class="lead body-1">Should the search be statewide in Texas or in a specific city within Texas?</p>
+              <p class="caption-2">Recorded answer · Austin</p>
+            
+          
+          <div class="plan-actions">
+            <button class="button-md" data-next="model-ambiguous-plan">Use recorded answer <span aria-hidden="true" class="arrow">→</span></button>
+            <button class="button-sm" data-next="choose">Start over</button>
+          </div>
+        </div>
+      
+      <div id="model-ambiguous-plan" hidden>
+        <h1 class="heading-2" tabindex="-1">Review the search plan</h1>
+        <p class="lead title-2">Software engineer in Austin</p>
+        <p class="lead">Target 5 matching ads. The first search covers 14 days. If it falls short, the agent can widen the search twice.</p>
+        <p class="lead caption-2">Approval opens a saved result. GitHub-hosted integration run with qwen3:4b and archived Adzuna data. After validation failed, the model selected the focus and Python rendered the wording from verified figures.</p>
+        <div class="plan-actions">
+          <a class="button-md" href="model-ambiguous.html">Approve and view brief <span aria-hidden="true" class="arrow">→</span></a>
+          <button class="button-sm" data-next="choose">Cancel</button>
+        </div>
+      </div>
+    
+      
+      
       <div id="clear-plan" hidden>
         <h1 class="heading-2" tabindex="-1">Review the search plan</h1>
         <p class="lead title-2">Data analyst in London</p>
@@ -65,34 +111,6 @@
         <p class="lead caption-2">Approval opens a saved result. Offline test mode. This run uses saved Adzuna listings and scripted decisions.</p>
         <div class="plan-actions">
           <a class="button-md" href="clear.html">Approve and view brief <span aria-hidden="true" class="arrow">→</span></a>
-          <button class="button-sm" data-next="choose">Cancel</button>
-        </div>
-      </div>
-    
-      
-      
-        <div id="ambiguous-questions" hidden>
-          <h1 class="heading-2" tabindex="-1">Clarify the request</h1>
-          <p class="lead title-2">Engineer in Texas</p>
-          
-            
-              <p class="lead body-1">Which engineering specialty and city should the search cover?</p>
-              <p class="caption-2">Recorded answer · Software engineering in Austin, Texas</p>
-            
-          
-          <div class="plan-actions">
-            <button class="button-md" data-next="ambiguous-plan">Use recorded answer <span aria-hidden="true" class="arrow">→</span></button>
-            <button class="button-sm" data-next="choose">Start over</button>
-          </div>
-        </div>
-      
-      <div id="ambiguous-plan" hidden>
-        <h1 class="heading-2" tabindex="-1">Review the search plan</h1>
-        <p class="lead title-2">Software engineer in Austin</p>
-        <p class="lead">Target 5 matching ads. The first search covers 14 days. If it falls short, the agent can widen the search twice.</p>
-        <p class="lead caption-2">Approval opens a saved result. Offline test mode. This run uses saved Adzuna listings and scripted decisions.</p>
-        <div class="plan-actions">
-          <a class="button-md" href="ambiguous.html">Approve and view brief <span aria-hidden="true" class="arrow">→</span></a>
           <button class="button-sm" data-next="choose">Cancel</button>
         </div>
       </div>
@@ -167,7 +185,29 @@
           
           
           
-          <a class="row entry title-4" aria-label="Open Data analyst in London, 15 matches, 67% disclosed pay, annual median GBP 48,408" href="clear.html">
+          <a class="row entry title-4" aria-label="Open model-generated Data Analyst in Bangalore, 10 matches, 10% disclosed pay, annual median INR 1,450,000" href="model-clear.html">
+            <span class="role body-1"><span class="document" aria-hidden="true"></span>Data Analyst<small>LLM</small></span>
+            <span class="city">Bangalore</span>
+            <span class="matches">10 <span class="mobile">matches</span></span>
+            <span class="share"><meter min="0" max="100" value="10" aria-label="Pay disclosed"></meter>10%</span>
+            <span class="median">INR 1,450,000</span>
+            <span aria-hidden="true" class="arrow">→</span>
+          </a>
+          
+          
+          
+          <a class="row entry title-4" aria-label="Open model-generated Software engineer in Austin, 13 matches, 0% disclosed pay, annual median unavailable" href="model-ambiguous.html">
+            <span class="role body-1"><span class="document" aria-hidden="true"></span>Software engineer<small>LLM</small></span>
+            <span class="city">Austin</span>
+            <span class="matches">13 <span class="mobile">matches</span></span>
+            <span class="share"><meter min="0" max="100" value="0" aria-label="Pay disclosed"></meter>0%</span>
+            <span class="median">Unavailable</span>
+            <span aria-hidden="true" class="arrow">→</span>
+          </a>
+          
+          
+          
+          <a class="row entry title-4" aria-label="Open offline Data analyst in London, 15 matches, 67% disclosed pay, annual median GBP 48,408" href="clear.html">
             <span class="role body-1"><span class="document" aria-hidden="true"></span>Data analyst</span>
             <span class="city">London</span>
             <span class="matches">15 <span class="mobile">matches</span></span>
@@ -178,18 +218,7 @@
           
           
           
-          <a class="row entry title-4" aria-label="Open Software engineer in Austin, 25 matches, 8% disclosed pay, annual median USD 152,000" href="ambiguous.html">
-            <span class="role body-1"><span class="document" aria-hidden="true"></span>Software engineer</span>
-            <span class="city">Austin</span>
-            <span class="matches">25 <span class="mobile">matches</span></span>
-            <span class="share"><meter min="0" max="100" value="8" aria-label="Pay disclosed"></meter>8%</span>
-            <span class="median">USD 152,000</span>
-            <span aria-hidden="true" class="arrow">→</span>
-          </a>
-          
-          
-          
-          <a class="row entry title-4" aria-label="Open Civil engineer in Houston, 5 matches, 0% disclosed pay, annual median unavailable" href="houston.html">
+          <a class="row entry title-4" aria-label="Open offline Civil engineer in Houston, 5 matches, 0% disclosed pay, annual median unavailable" href="houston.html">
             <span class="role body-1"><span class="document" aria-hidden="true"></span>Civil engineer</span>
             <span class="city">Houston</span>
             <span class="matches">5 <span class="mobile">matches</span></span>
@@ -200,7 +229,7 @@
           
           
           
-          <a class="row entry title-4" aria-label="Open Mechanical engineer in Dallas, 1 match, 100% disclosed pay, annual median USD 115,000" href="dallas.html">
+          <a class="row entry title-4" aria-label="Open offline Mechanical engineer in Dallas, 1 match, 100% disclosed pay, annual median USD 115,000" href="dallas.html">
             <span class="role body-1"><span class="document" aria-hidden="true"></span>Mechanical engineer</span>
             <span class="city">Dallas</span>
             <span class="matches">1 <span class="mobile">match</span></span>
@@ -210,7 +239,7 @@
           </a>
           
         </div>
-        <p class="caption-2">Annual medians use salary midpoints. These examples use scripted decisions and saved Adzuna pages.</p>
+        <p class="caption-2">Annual medians use salary midpoints. Rows marked LLM use a hosted test run. Other rows use scripted decisions.</p>
       </section>
     
     <details id="method">

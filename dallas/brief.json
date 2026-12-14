@@ -1,5 +1,7 @@
 {
   "summary": "The search for “Mechanical engineer” in Dallas found 1 posting. Employers listed comparable annual pay in 1 of 1 posting.",
+  "hiring_outlook": "Competitive",
+  "outlook_reason": "The sample shows open roles, but candidate availability is unknown.",
   "insights": [
     {
       "finding": "1 posting matched the role after removing duplicate IDs.",
@@ -53,8 +55,6 @@
   "recommended_title": "Mechanical engineer",
   "salary_band": "Insufficient comparable pay evidence",
   "priority_skills": [],
-  "hiring_outlook": "Competitive",
-  "outlook_reason": "The sample shows open roles, but candidate availability is unknown.",
   "run_notes": {
     "mode": "Offline test mode. This run uses saved Adzuna listings and scripted decisions.",
     "request": "Engineer in Texas",

@@ -1,5 +1,7 @@
 {
   "summary": "The search for “Data analyst” in London found 15 postings. Employers listed comparable annual pay in 10 of 15 postings.",
+  "hiring_outlook": "Competitive",
+  "outlook_reason": "The sample shows open roles, but candidate availability is unknown.",
   "insights": [
     {
       "finding": "15 postings matched the role after removing duplicate IDs.",
@@ -192,8 +194,6 @@
     "power bi",
     "python"
   ],
-  "hiring_outlook": "Competitive",
-  "outlook_reason": "The sample shows open roles, but candidate availability is unknown.",
   "run_notes": {
     "mode": "Offline test mode. This run uses saved Adzuna listings and scripted decisions.",
     "request": "Data analyst in London, UK",

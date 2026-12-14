@@ -1,5 +1,7 @@
 {
   "summary": "The search for “Civil engineer” in Houston found 5 postings. Employers listed comparable annual pay in 0 of 5 postings.",
+  "hiring_outlook": "Competitive",
+  "outlook_reason": "The sample shows open roles, but candidate availability is unknown.",
   "insights": [
     {
       "finding": "5 postings matched the role after removing duplicate IDs.",
@@ -109,8 +111,6 @@
     "civil 3d",
     "revit"
   ],
-  "hiring_outlook": "Competitive",
-  "outlook_reason": "The sample shows open roles, but candidate availability is unknown.",
   "run_notes": {
     "mode": "Offline test mode. This run uses saved Adzuna listings and scripted decisions.",
     "request": "Engineer in Texas",
