@@ -9,7 +9,7 @@ from langgraph.types import Command
 
 from marketwise.adzuna import jobs_tool
 from marketwise.graph import Intake, Match, Review, build_graph
-from marketwise.report import Brief, midpoint
+from marketwise.report import Brief, MarketBrief, midpoint
 
 
 def mock_provider(ambiguous=False):
@@ -54,10 +54,8 @@ def mock_provider(ambiguous=False):
     model.bind_tools.return_value = caller
 
     def write(messages):
-        facts = json.loads(messages[1][1])["facts"]
         return Brief.model_validate(
             {
-                **facts,
                 "summary": "Data analyst jobs in London are advertised. Hiring demand is uncertain.",
                 "outlook_reason": "Candidate availability is unknown.",
                 "hiring_outlook": "Competitive",
@@ -117,7 +115,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_clear_and_batched(self):
         state, calls, reviewer = self.execute([advert(i) for i in range(205)], target=205)
-        brief = Brief.model_validate(state["brief"])
+        brief = MarketBrief.model_validate(state["brief"])
         self.assertEqual(len(calls), 5)
         self.assertEqual(reviewer.invoke.call_count, 18)
         self.assertEqual(len(brief.evidence), 205)
@@ -127,7 +125,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_pause_and_sparse_search(self):
         state, calls, _ = self.execute([advert(1), advert(1)], ambiguous=True)
-        brief = Brief.model_validate(state["brief"])
+        brief = MarketBrief.model_validate(state["brief"])
         self.assertEqual([c.url.params["max_days_old"] for c in calls], ["14", "30", "90"])
         self.assertEqual(len(brief.evidence), 1)
         self.assertTrue(brief.run_notes["warnings"])
