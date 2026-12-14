@@ -1,0 +1,234 @@
+
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talent market scout | Marketwise</title>
+  <meta name="description" content="Compare hiring demand, advertised salaries and skills in job listings. Download the market brief and check its evidence.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#050506">
+  <link rel="icon" href="static/mark.svg">
+  <link rel="preload" href="static/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="static/workspace.css">
+  <script defer src="static/workspace.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to workspace</a>
+  <header class="wrap">
+    <nav aria-label="Main">
+      <a class="brand heading-5" href="index.html">
+        <img src="static/mark.svg" alt="" width="36" height="32">Marketwise
+      </a>
+      <a class="title-4 glass guide" href="#method" data-method>How it works</a>
+      <a class="title-4 external" href="https://github.com/AnshulDas007/Marketwise/blob/main/WRITEUP.md" target="_blank" rel="noopener">Technical write-up <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main class="wrap" id="workspace">
+    
+    
+      <section class="hero" aria-label="Sample walkthrough">
+  <img class="globe" src="static/globe.png" alt="" width="1254" height="1254" fetchpriority="high">
+  <div class="intro">
+    <p class="mode caption-3">Interactive replay</p>
+    <div id="choose">
+      <h1 class="heading-1" tabindex="-1">Talent market scout<span>.</span></h1>
+      <p class="lead title-2">Follow a hiring request from the first question to a market brief. These saved runs use Adzuna listings.</p>
+      <label for="scenario" class="body-4">Hiring request</label>
+      <div class="controls">
+        <div class="choice">
+          <select id="scenario">
+            
+              <option value="clear">Data analyst in London, UK</option>
+            
+              <option value="ambiguous">Engineer in Texas</option>
+            
+              <option value="houston">Engineer in Texas · Houston</option>
+            
+              <option value="dallas">Engineer in Texas · Dallas</option>
+            
+          </select>
+        </div>
+        <button class="button-md" id="begin">Start replay <span aria-hidden="true" class="arrow">→</span></button>
+      </div>
+      <p class="lead caption-2">For a new role or location, <a href="https://github.com/AnshulDas007/Marketwise#run-locally"><u>run the Python app</u> ↗</a>.</p>
+    </div>
+    
+      
+      
+      <div id="clear-plan" hidden>
+        <h1 class="heading-2" tabindex="-1">Review the search plan</h1>
+        <p class="lead title-2">Data analyst in London</p>
+        <p class="lead">Target 5 matching ads. The first search covers 14 days. If it falls short, the agent can widen the search twice.</p>
+        <p class="lead caption-2">Approval opens a saved result. Offline test mode. This run uses saved Adzuna listings and scripted decisions.</p>
+        <div class="plan-actions">
+          <a class="button-md" href="clear.html">Approve and view brief <span aria-hidden="true" class="arrow">→</span></a>
+          <button class="button-sm" data-next="choose">Cancel</button>
+        </div>
+      </div>
+    
+      
+      
+        <div id="ambiguous-questions" hidden>
+          <h1 class="heading-2" tabindex="-1">Clarify the request</h1>
+          <p class="lead title-2">Engineer in Texas</p>
+          
+            
+              <p class="lead body-1">Which engineering specialty and city should the search cover?</p>
+              <p class="caption-2">Recorded answer · Software engineering in Austin, Texas</p>
+            
+          
+          <div class="plan-actions">
+            <button class="button-md" data-next="ambiguous-plan">Use recorded answer <span aria-hidden="true" class="arrow">→</span></button>
+            <button class="button-sm" data-next="choose">Start over</button>
+          </div>
+        </div>
+      
+      <div id="ambiguous-plan" hidden>
+        <h1 class="heading-2" tabindex="-1">Review the search plan</h1>
+        <p class="lead title-2">Software engineer in Austin</p>
+        <p class="lead">Target 5 matching ads. The first search covers 14 days. If it falls short, the agent can widen the search twice.</p>
+        <p class="lead caption-2">Approval opens a saved result. Offline test mode. This run uses saved Adzuna listings and scripted decisions.</p>
+        <div class="plan-actions">
+          <a class="button-md" href="ambiguous.html">Approve and view brief <span aria-hidden="true" class="arrow">→</span></a>
+          <button class="button-sm" data-next="choose">Cancel</button>
+        </div>
+      </div>
+    
+      
+      
+        <div id="houston-questions" hidden>
+          <h1 class="heading-2" tabindex="-1">Clarify the request</h1>
+          <p class="lead title-2">Engineer in Texas</p>
+          
+            
+              <p class="lead body-1">Which engineering specialty and city should the search cover?</p>
+              <p class="caption-2">Recorded answer · Civil engineering in Houston, Texas</p>
+            
+          
+          <div class="plan-actions">
+            <button class="button-md" data-next="houston-plan">Use recorded answer <span aria-hidden="true" class="arrow">→</span></button>
+            <button class="button-sm" data-next="choose">Start over</button>
+          </div>
+        </div>
+      
+      <div id="houston-plan" hidden>
+        <h1 class="heading-2" tabindex="-1">Review the search plan</h1>
+        <p class="lead title-2">Civil engineer in Houston</p>
+        <p class="lead">Target 5 matching ads. The first search covers 14 days. If it falls short, the agent can widen the search twice.</p>
+        <p class="lead caption-2">Approval opens a saved result. Offline test mode. This run uses saved Adzuna listings and scripted decisions.</p>
+        <div class="plan-actions">
+          <a class="button-md" href="houston.html">Approve and view brief <span aria-hidden="true" class="arrow">→</span></a>
+          <button class="button-sm" data-next="choose">Cancel</button>
+        </div>
+      </div>
+    
+      
+      
+        <div id="dallas-questions" hidden>
+          <h1 class="heading-2" tabindex="-1">Clarify the request</h1>
+          <p class="lead title-2">Engineer in Texas</p>
+          
+            
+              <p class="lead body-1">Which engineering specialty and city should the search cover?</p>
+              <p class="caption-2">Recorded answer · Mechanical engineering in Dallas, Texas</p>
+            
+          
+          <div class="plan-actions">
+            <button class="button-md" data-next="dallas-plan">Use recorded answer <span aria-hidden="true" class="arrow">→</span></button>
+            <button class="button-sm" data-next="choose">Start over</button>
+          </div>
+        </div>
+      
+      <div id="dallas-plan" hidden>
+        <h1 class="heading-2" tabindex="-1">Review the search plan</h1>
+        <p class="lead title-2">Mechanical engineer in Dallas</p>
+        <p class="lead">Target 5 matching ads. The first search covers 14 days. If it falls short, the agent can widen the search twice.</p>
+        <p class="lead caption-2">Approval opens a saved result. Offline test mode. This run uses saved Adzuna listings and scripted decisions.</p>
+        <div class="plan-actions">
+          <a class="button-md" href="dallas.html">Approve and view brief <span aria-hidden="true" class="arrow">→</span></a>
+          <button class="button-sm" data-next="choose">Cancel</button>
+        </div>
+      </div>
+    
+  </div>
+</section>
+<script defer src="static/pages.js"></script>
+    
+    
+      <section class="library" aria-labelledby="samples">
+        <h2 id="samples" class="heading-5">Sample briefs</h2>
+        <div class="sheet">
+          <div class="row labels caption-4" aria-hidden="true">
+            <span>Role</span><span>Location</span><span>Matching ads</span><span>Pay disclosed</span><span>Annual median</span>
+          </div>
+          
+          
+          
+          <a class="row entry title-4" aria-label="Open Data analyst in London, 15 matches, 67% disclosed pay, annual median GBP 48,408" href="clear.html">
+            <span class="role body-1"><span class="document" aria-hidden="true"></span>Data analyst</span>
+            <span class="city">London</span>
+            <span class="matches">15 <span class="mobile">matches</span></span>
+            <span class="share"><meter min="0" max="100" value="67" aria-label="Pay disclosed"></meter>67%</span>
+            <span class="median">GBP 48,408</span>
+            <span aria-hidden="true" class="arrow">→</span>
+          </a>
+          
+          
+          
+          <a class="row entry title-4" aria-label="Open Software engineer in Austin, 25 matches, 8% disclosed pay, annual median USD 152,000" href="ambiguous.html">
+            <span class="role body-1"><span class="document" aria-hidden="true"></span>Software engineer</span>
+            <span class="city">Austin</span>
+            <span class="matches">25 <span class="mobile">matches</span></span>
+            <span class="share"><meter min="0" max="100" value="8" aria-label="Pay disclosed"></meter>8%</span>
+            <span class="median">USD 152,000</span>
+            <span aria-hidden="true" class="arrow">→</span>
+          </a>
+          
+          
+          
+          <a class="row entry title-4" aria-label="Open Civil engineer in Houston, 5 matches, 0% disclosed pay, annual median unavailable" href="houston.html">
+            <span class="role body-1"><span class="document" aria-hidden="true"></span>Civil engineer</span>
+            <span class="city">Houston</span>
+            <span class="matches">5 <span class="mobile">matches</span></span>
+            <span class="share"><meter min="0" max="100" value="0" aria-label="Pay disclosed"></meter>0%</span>
+            <span class="median">Unavailable</span>
+            <span aria-hidden="true" class="arrow">→</span>
+          </a>
+          
+          
+          
+          <a class="row entry title-4" aria-label="Open Mechanical engineer in Dallas, 1 match, 100% disclosed pay, annual median USD 115,000" href="dallas.html">
+            <span class="role body-1"><span class="document" aria-hidden="true"></span>Mechanical engineer</span>
+            <span class="city">Dallas</span>
+            <span class="matches">1 <span class="mobile">match</span></span>
+            <span class="share"><meter min="0" max="100" value="100" aria-label="Pay disclosed"></meter>100%</span>
+            <span class="median">USD 115,000</span>
+            <span aria-hidden="true" class="arrow">→</span>
+          </a>
+          
+        </div>
+        <p class="caption-2">Annual medians use salary midpoints. These examples use scripted decisions and saved Adzuna pages.</p>
+      </section>
+    
+    <details id="method">
+      <summary class="title-3">How it works</summary>
+      <div>
+        
+        <p>This site replays saved searches. Pick a request to see its recorded answers, search plan and evidence. Approving the plan opens the saved brief. Nothing is sent to an API.</p>
+        <p>The Python app accepts new requests, saves your answers in LangGraph and lets you edit a plan before searching. <a href="https://github.com/AnshulDas007/Marketwise#run-locally">View setup instructions ↗</a></p>
+        
+        <p>Each ad counts once by ID. The brief shows which employers and skills appear most often. Salary figures use the midpoint of each comparable annual range.</p>
+        <p>Confidence depends on the number of supporting ads. Fewer than 10 gives low confidence, 10 to 29 gives medium and 30 or more gives high. Counts describe the sample, which can miss parts of the market.</p>
+      </div>
+    </details>
+  </main>
+  <footer class="wrap caption-2">
+    <span>Job listings from <a href="https://www.adzuna.co.uk/">The Adzuna API</a></span>
+    <a class="footer-writeup" href="https://github.com/AnshulDas007/Marketwise/blob/main/WRITEUP.md">Technical write-up ↗</a>
+    <a href="https://github.com/AnshulDas007/Marketwise" target="_blank" rel="noopener">GitHub ↗</a>
+  </footer>
+</body>
+</html>

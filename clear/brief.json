@@ -1,0 +1,244 @@
+{
+  "summary": "The search for “Data analyst” in London found 15 postings. Employers listed comparable annual pay in 10 of 15 postings.",
+  "insights": [
+    {
+      "finding": "15 postings matched the role after removing duplicate IDs.",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6000423955",
+        "5999891191",
+        "5999754587",
+        "5999342513",
+        "5999331954",
+        "5998043809",
+        "5998041864",
+        "5997893196",
+        "5997893168",
+        "5997892610",
+        "5997891835",
+        "5997279951",
+        "5997269093",
+        "5996803613",
+        "5996339439"
+      ],
+      "support": 15
+    },
+    {
+      "finding": "Ads posted in the past seven days: 15 of 15.",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6000423955",
+        "5999891191",
+        "5999754587",
+        "5999342513",
+        "5999331954",
+        "5998043809",
+        "5998041864",
+        "5997893196",
+        "5997893168",
+        "5997892610",
+        "5997891835",
+        "5997279951",
+        "5997269093",
+        "5996803613",
+        "5996339439"
+      ],
+      "support": 15
+    },
+    {
+      "finding": "Profectus Recruitment appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5999891191"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Communitas Clinics appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5999754587"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Motorway appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5999342513"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Employers disclosed pay in 10 of 15 postings (67%).",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6000423955",
+        "5999891191",
+        "5999754587",
+        "5999342513",
+        "5999331954",
+        "5998043809",
+        "5998041864",
+        "5997893196",
+        "5997893168",
+        "5997892610",
+        "5997891835",
+        "5997279951",
+        "5997269093",
+        "5996803613",
+        "5996339439"
+      ],
+      "support": 15
+    },
+    {
+      "finding": "Comparable annual ranges: 10 of 15 postings.",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6000423955",
+        "5999891191",
+        "5999754587",
+        "5999342513",
+        "5999331954",
+        "5998043809",
+        "5998041864",
+        "5997893196",
+        "5997893168",
+        "5997892610",
+        "5997891835",
+        "5997279951",
+        "5997269093",
+        "5996803613",
+        "5996339439"
+      ],
+      "support": 15
+    },
+    {
+      "finding": "The median annual salary midpoint was GBP 48,408.",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6000423955",
+        "5999891191",
+        "5999754587",
+        "5998043809",
+        "5998041864",
+        "5997892610",
+        "5997891835",
+        "5997269093",
+        "5996803613",
+        "5996339439"
+      ],
+      "support": 10
+    },
+    {
+      "finding": "The middle 50% of salary midpoints fell within GBP 40,375–68,750 annually.",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6000423955",
+        "5999891191",
+        "5999754587",
+        "5998043809",
+        "5998041864",
+        "5997892610",
+        "5997891835",
+        "5997269093",
+        "5996803613",
+        "5996339439"
+      ],
+      "support": 10
+    },
+    {
+      "finding": "Excel appears in 3 postings.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5999754587",
+        "5997892610",
+        "5997891835"
+      ],
+      "support": 3
+    },
+    {
+      "finding": "SQL appears in 3 postings.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5997893168",
+        "5997892610",
+        "5997891835"
+      ],
+      "support": 3
+    },
+    {
+      "finding": "Power BI appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5997892610"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Python appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5997891835"
+      ],
+      "support": 1
+    }
+  ],
+  "recommended_title": "Data analyst",
+  "salary_band": "GBP 40,375–68,750 annually",
+  "priority_skills": [
+    "excel",
+    "sql",
+    "power bi",
+    "python"
+  ],
+  "hiring_outlook": "Competitive",
+  "outlook_reason": "The sample shows open roles, but candidate availability is unknown.",
+  "run_notes": {
+    "mode": "Offline test mode. This run uses saved Adzuna listings and scripted decisions.",
+    "request": "Data analyst in London, UK",
+    "clarifications": [],
+    "searches": [
+      {
+        "title": "Data analyst",
+        "location": "London",
+        "country": "gb",
+        "days": 14,
+        "pages": 1,
+        "returned": 50,
+        "new_ids": 50
+      }
+    ],
+    "postings_analysed": 15,
+    "location": "London",
+    "target": 5,
+    "pay_disclosures": 10,
+    "comparable_salaries": 10,
+    "median_pay": "GBP 48,408",
+    "warnings": [],
+    "as_of": "2026-12-12T06:37:27.229976+00:00",
+    "assumptions": [
+      "The search uses local pay in GBP. No currency conversion was applied.",
+      "Each annual range contributes its midpoint. Estimates and shorter pay periods are excluded.",
+      "The outlook uses demand in this sample. The ads provide no measure of candidate supply."
+    ]
+  },
+  "evidence": {
+    "6000423955": "https://www.adzuna.co.uk/jobs/details/6000423955",
+    "5999891191": "https://www.adzuna.co.uk/jobs/land/ad/5999891191",
+    "5999754587": "https://www.adzuna.co.uk/jobs/details/5999754587",
+    "5999342513": "https://www.adzuna.co.uk/jobs/details/5999342513",
+    "5999331954": "https://www.adzuna.co.uk/jobs/details/5999331954",
+    "5998043809": "https://www.adzuna.co.uk/jobs/land/ad/5998043809",
+    "5998041864": "https://www.adzuna.co.uk/jobs/land/ad/5998041864",
+    "5997893196": "https://www.adzuna.co.uk/jobs/details/5997893196",
+    "5997893168": "https://www.adzuna.co.uk/jobs/details/5997893168",
+    "5997892610": "https://www.adzuna.co.uk/jobs/details/5997892610",
+    "5997891835": "https://www.adzuna.co.uk/jobs/details/5997891835",
+    "5997279951": "https://www.adzuna.co.uk/jobs/details/5997279951",
+    "5997269093": "https://www.adzuna.co.uk/jobs/land/ad/5997269093",
+    "5996803613": "https://www.adzuna.co.uk/jobs/details/5996803613",
+    "5996339439": "https://www.adzuna.co.uk/jobs/details/5996339439"
+  },
+  "source": "The Adzuna API — https://www.adzuna.co.uk/"
+}

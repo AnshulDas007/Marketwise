@@ -1,0 +1,121 @@
+{
+  "summary": "The search for “Mechanical engineer” in Dallas found 1 posting. Employers listed comparable annual pay in 1 of 1 posting.",
+  "insights": [
+    {
+      "finding": "1 posting matched the role after removing duplicate IDs.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5999249122"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Ads posted in the past seven days: 1 of 1.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5999249122"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Jobot appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5999249122"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Employers disclosed pay in 1 of 1 posting (100%).",
+      "confidence": "Low",
+      "posting_ids": [
+        "5999249122"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Comparable annual ranges: 1 of 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5999249122"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "The median annual salary midpoint was USD 115,000.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5999249122"
+      ],
+      "support": 1
+    }
+  ],
+  "recommended_title": "Mechanical engineer",
+  "salary_band": "Insufficient comparable pay evidence",
+  "priority_skills": [],
+  "hiring_outlook": "Competitive",
+  "outlook_reason": "The sample shows open roles, but candidate availability is unknown.",
+  "run_notes": {
+    "mode": "Offline test mode. This run uses saved Adzuna listings and scripted decisions.",
+    "request": "Engineer in Texas",
+    "clarifications": [
+      {
+        "questions": [
+          "Which engineering specialty and city should the search cover?"
+        ],
+        "answers": [
+          "Mechanical engineering in Dallas, Texas"
+        ]
+      }
+    ],
+    "searches": [
+      {
+        "title": "Mechanical engineer",
+        "location": "Dallas",
+        "country": "us",
+        "days": 14,
+        "pages": 1,
+        "returned": 50,
+        "new_ids": 50
+      },
+      {
+        "title": "Mechanical engineer",
+        "location": "Dallas",
+        "country": "us",
+        "days": 30,
+        "pages": 1,
+        "returned": 50,
+        "new_ids": 0
+      },
+      {
+        "title": "Mechanical engineer",
+        "location": "Dallas",
+        "country": "us",
+        "days": 90,
+        "pages": 1,
+        "returned": 50,
+        "new_ids": 0
+      }
+    ],
+    "postings_analysed": 1,
+    "location": "Dallas",
+    "target": 5,
+    "pay_disclosures": 1,
+    "comparable_salaries": 1,
+    "median_pay": "USD 115,000",
+    "warnings": [
+      "Search ended below the target of 5 relevant postings.",
+      "Only 1 posting supplied comparable pay. Check more listings before setting a salary."
+    ],
+    "as_of": "2026-12-12T06:58:41.675247+00:00",
+    "assumptions": [
+      "The search uses local pay in USD. No currency conversion was applied.",
+      "Each annual range contributes its midpoint. Estimates and shorter pay periods are excluded.",
+      "The outlook uses demand in this sample. The ads provide no measure of candidate supply."
+    ]
+  },
+  "evidence": {
+    "5999249122": "https://www.adzuna.com/land/ad/5999249122"
+  },
+  "source": "The Adzuna API — https://www.adzuna.co.uk/"
+}

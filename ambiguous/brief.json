@@ -1,0 +1,298 @@
+{
+  "summary": "The search for “Software engineer” in Austin found 25 postings. Employers listed comparable annual pay in 2 of 25 postings.",
+  "insights": [
+    {
+      "finding": "25 postings matched the role after removing duplicate IDs.",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6000673483",
+        "6000646528",
+        "6000452337",
+        "6000450672",
+        "6000390937",
+        "6000390924",
+        "6000390895",
+        "5999928911",
+        "5999928832",
+        "5999928819",
+        "5999928661",
+        "5999928716",
+        "5999928602",
+        "5999928581",
+        "5999928568",
+        "5999928531",
+        "5999928559",
+        "5999925945",
+        "5999925920",
+        "5999922657",
+        "5999916860",
+        "5999915980",
+        "5999906419",
+        "5999906028",
+        "5999905957"
+      ],
+      "support": 25
+    },
+    {
+      "finding": "Ads posted in the past seven days: 25 of 25.",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6000673483",
+        "6000646528",
+        "6000452337",
+        "6000450672",
+        "6000390937",
+        "6000390924",
+        "6000390895",
+        "5999928911",
+        "5999928832",
+        "5999928819",
+        "5999928661",
+        "5999928716",
+        "5999928602",
+        "5999928581",
+        "5999928568",
+        "5999928531",
+        "5999928559",
+        "5999925945",
+        "5999925920",
+        "5999922657",
+        "5999916860",
+        "5999915980",
+        "5999906419",
+        "5999906028",
+        "5999905957"
+      ],
+      "support": 25
+    },
+    {
+      "finding": "Oracle appears in 10 postings.",
+      "confidence": "Medium",
+      "posting_ids": [
+        "5999928911",
+        "5999928832",
+        "5999928819",
+        "5999928661",
+        "5999928716",
+        "5999928602",
+        "5999928581",
+        "5999928568",
+        "5999928531",
+        "5999928559"
+      ],
+      "support": 10
+    },
+    {
+      "finding": "Oracle Corporation appears in 3 postings.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6000390937",
+        "6000390924",
+        "6000390895"
+      ],
+      "support": 3
+    },
+    {
+      "finding": "Maximus appears in 2 postings.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5999925945",
+        "5999925920"
+      ],
+      "support": 2
+    },
+    {
+      "finding": "Employers disclosed pay in 2 of 25 postings (8%).",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6000673483",
+        "6000646528",
+        "6000452337",
+        "6000450672",
+        "6000390937",
+        "6000390924",
+        "6000390895",
+        "5999928911",
+        "5999928832",
+        "5999928819",
+        "5999928661",
+        "5999928716",
+        "5999928602",
+        "5999928581",
+        "5999928568",
+        "5999928531",
+        "5999928559",
+        "5999925945",
+        "5999925920",
+        "5999922657",
+        "5999916860",
+        "5999915980",
+        "5999906419",
+        "5999906028",
+        "5999905957"
+      ],
+      "support": 25
+    },
+    {
+      "finding": "Comparable annual ranges: 2 of 25 postings.",
+      "confidence": "Medium",
+      "posting_ids": [
+        "6000673483",
+        "6000646528",
+        "6000452337",
+        "6000450672",
+        "6000390937",
+        "6000390924",
+        "6000390895",
+        "5999928911",
+        "5999928832",
+        "5999928819",
+        "5999928661",
+        "5999928716",
+        "5999928602",
+        "5999928581",
+        "5999928568",
+        "5999928531",
+        "5999928559",
+        "5999925945",
+        "5999925920",
+        "5999922657",
+        "5999916860",
+        "5999915980",
+        "5999906419",
+        "5999906028",
+        "5999905957"
+      ],
+      "support": 25
+    },
+    {
+      "finding": "The median annual salary midpoint was USD 152,000.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6000673483",
+        "6000450672"
+      ],
+      "support": 2
+    },
+    {
+      "finding": "The middle 50% of salary midpoints fell within USD 133,500–170,500 annually.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6000673483",
+        "6000450672"
+      ],
+      "support": 2
+    },
+    {
+      "finding": "SQL appears in 2 postings.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6000450672",
+        "5999928661"
+      ],
+      "support": 2
+    },
+    {
+      "finding": "AWS appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "6000646528"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Java appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5999928661"
+      ],
+      "support": 1
+    },
+    {
+      "finding": "Python appears in 1 posting.",
+      "confidence": "Low",
+      "posting_ids": [
+        "5999928661"
+      ],
+      "support": 1
+    }
+  ],
+  "recommended_title": "Software engineer",
+  "salary_band": "USD 133,500–170,500 annually",
+  "priority_skills": [
+    "sql",
+    "aws",
+    "java",
+    "python"
+  ],
+  "hiring_outlook": "Competitive",
+  "outlook_reason": "The sample shows open roles, but candidate availability is unknown.",
+  "run_notes": {
+    "mode": "Offline test mode. This run uses saved Adzuna listings and scripted decisions.",
+    "request": "Engineer in Texas",
+    "clarifications": [
+      {
+        "questions": [
+          "Which engineering specialty and city should the search cover?"
+        ],
+        "answers": [
+          "Software engineering in Austin, Texas"
+        ]
+      }
+    ],
+    "searches": [
+      {
+        "title": "Software engineer",
+        "location": "Austin",
+        "country": "us",
+        "days": 14,
+        "pages": 1,
+        "returned": 50,
+        "new_ids": 50
+      }
+    ],
+    "postings_analysed": 25,
+    "location": "Austin",
+    "target": 5,
+    "pay_disclosures": 2,
+    "comparable_salaries": 2,
+    "median_pay": "USD 152,000",
+    "warnings": [
+      "Only 2 postings supplied comparable pay. Check more listings before setting a salary."
+    ],
+    "as_of": "2026-12-12T06:37:29.544632+00:00",
+    "assumptions": [
+      "The search uses local pay in USD. No currency conversion was applied.",
+      "Each annual range contributes its midpoint. Estimates and shorter pay periods are excluded.",
+      "The outlook uses demand in this sample. The ads provide no measure of candidate supply."
+    ]
+  },
+  "evidence": {
+    "6000673483": "https://www.adzuna.com/details/6000673483",
+    "6000646528": "https://www.adzuna.com/details/6000646528",
+    "6000452337": "https://www.adzuna.com/details/6000452337",
+    "6000450672": "https://www.adzuna.com/details/6000450672",
+    "6000390937": "https://www.adzuna.com/land/ad/6000390937",
+    "6000390924": "https://www.adzuna.com/land/ad/6000390924",
+    "6000390895": "https://www.adzuna.com/land/ad/6000390895",
+    "5999928911": "https://www.adzuna.com/details/5999928911",
+    "5999928832": "https://www.adzuna.com/details/5999928832",
+    "5999928819": "https://www.adzuna.com/details/5999928819",
+    "5999928661": "https://www.adzuna.com/details/5999928661",
+    "5999928716": "https://www.adzuna.com/details/5999928716",
+    "5999928602": "https://www.adzuna.com/details/5999928602",
+    "5999928581": "https://www.adzuna.com/details/5999928581",
+    "5999928568": "https://www.adzuna.com/details/5999928568",
+    "5999928531": "https://www.adzuna.com/details/5999928531",
+    "5999928559": "https://www.adzuna.com/details/5999928559",
+    "5999925945": "https://www.adzuna.com/details/5999925945",
+    "5999925920": "https://www.adzuna.com/details/5999925920",
+    "5999922657": "https://www.adzuna.com/details/5999922657",
+    "5999916860": "https://www.adzuna.com/details/5999916860",
+    "5999915980": "https://www.adzuna.com/details/5999915980",
+    "5999906419": "https://www.adzuna.com/details/5999906419",
+    "5999906028": "https://www.adzuna.com/details/5999906028",
+    "5999905957": "https://www.adzuna.com/details/5999905957"
+  },
+  "source": "The Adzuna API — https://www.adzuna.co.uk/"
+}
