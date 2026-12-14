@@ -1,4 +1,5 @@
 import json
+import os
 import unittest
 from unittest.mock import patch
 
@@ -12,6 +13,8 @@ from marketwise.web import SAMPLES, create_app
 
 class WebTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.dict(os.environ, {}, clear=True))
+        self.enterContext(patch("marketwise.web.load_dotenv"))
         self.app = create_app()
         self.client = self.app.test_client()
         self.client.get("/")
@@ -160,7 +163,8 @@ class WebTests(unittest.TestCase):
 
     def test_mode_and_request_validation(self):
         self.assertFalse(self.client.get("/health").json["hosted_model_configured"])
-        self.assertEqual(self.post("/start", scenario="live", request="Analyst").status_code, 400)
+        self.assertEqual(self.post("/start", scenario="live", request="Analyst").status_code, 503)
+        self.assertEqual(self.post("/start", scenario="live", request="  ").status_code, 400)
         self.assertEqual(self.client.post("/start", data={"scenario": "clear"}).status_code, 403)
         self.assertEqual(
             self.post("/resume", version="1", answer0=ANSWER, run_id="expired").status_code, 409
