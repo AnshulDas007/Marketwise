@@ -123,6 +123,46 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("35,000", brief.salary_band)
         self.assertEqual(brief.run_notes["clarifications"], [])
 
+    def test_an_ad_mentioning_the_role_cannot_inflate_the_count(self):
+        unrelated = {
+            **advert(2),
+            "title": "Senior Software Engineer",
+            "description": "Work with a data analyst",
+        }
+        senior = {**advert(3), "title": "Senior Data Analyst"}
+        state, _, reviewer = self.execute([advert(1), unrelated, senior], target=2)
+        self.assertEqual(set(state["brief"]["evidence"]), {"1", "3"})
+        self.assertEqual(state["searches"][0]["returned"], 3)
+        self.assertEqual(reviewer.invoke.call_count, 1)
+
+    def test_variant_seen_in_first_page_is_eligible_after_widening(self):
+        model, reviewer = mock_provider()
+        intake = Intake(
+            title="Data analyst",
+            location="London",
+            country="gb",
+            variants=["Analytics specialist"],
+            questions=[],
+        )
+        original = model.with_structured_output.side_effect
+        model.with_structured_output.side_effect = lambda schema: (
+            RunnableLambda(lambda _: intake) if schema is Intake else original(schema)
+        )
+        role = {**advert(1), "title": "Analytics specialist"}
+
+        def repeat(request):
+            return httpx.Response(200, json={"results": [role]})
+
+        with httpx.Client(transport=httpx.MockTransport(repeat)) as client:
+            graph = build_graph(model, jobs_tool(client, cache_path=None))
+            state = graph.invoke(
+                {"request": "Data analyst in London", "target": 1},
+                {"configurable": {"thread_id": "repeat"}},
+            )
+        self.assertEqual([s["new_ids"] for s in state["searches"]], [1, 0])
+        self.assertEqual(list(state["brief"]["evidence"]), ["1"])
+        self.assertEqual(reviewer.invoke.call_count, 1)
+
     def test_pause_and_sparse_search(self):
         state, calls, _ = self.execute([advert(1), advert(1)], ambiguous=True)
         brief = MarketBrief.model_validate(state["brief"])
