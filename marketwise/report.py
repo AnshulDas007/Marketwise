@@ -25,6 +25,11 @@ class Brief(BaseModel, extra="forbid"):
     outlook_reason: str
 
 
+class EvidenceChoice(BaseModel, extra="forbid"):
+    lead: Literal["employers", "skills", "pay"]
+    outlook_basis: Literal["hiring activity", "employer count"]
+
+
 class MarketBrief(Brief):
     insights: list[Insight]
     recommended_title: str
@@ -98,6 +103,51 @@ class MarketBrief(Brief):
         for note in notes["warnings"] + notes["assumptions"]:
             lines.extend(["", note])
         return "\n".join([*lines, "", self.source, ""])
+
+
+def evidence_summary(brief: MarketBrief, jobs: dict, choice: EvidenceChoice) -> MarketBrief:
+    """Give the model a narrower editorial choice if free wording fails validation."""
+    notes = brief.run_notes
+    count = len(jobs)
+    names = Counter(row["company"] for row in jobs.values() if row.get("company"))
+    employers = " and ".join(name for name, _ in names.most_common(2))
+    scope = f"{brief.recommended_title} in {notes['location']}"
+    opening = f"The search for {scope} found {posting_count(count)}."
+    if choice.lead == "employers" and employers:
+        opening = f"The {scope} sample includes ads from {employers}."
+    elif choice.lead == "skills" and brief.priority_skills:
+        skill = skill_label(brief.priority_skills[0])
+        opening = f"In the {scope} sample, {skill} was among the most frequently mentioned skills."
+    elif choice.lead == "pay":
+        opening = f"For {scope}, employers disclosed pay in {notes['pay_disclosures']} of {posting_count(count)}."
+    pay = notes["comparable_salaries"]
+    if pay == 0:
+        detail = "None of the ads gave a comparable annual range, so the sample cannot support a salary band."
+    elif pay == 1:
+        detail = f"Only one ad supplied a comparable salary midpoint ({notes['median_pay']}), too little to set a band."
+    else:
+        detail = (
+            f"The median salary midpoint was {notes['median_pay']} across {pay} comparable ads."
+        )
+    reason = brief.outlook_reason
+    if names and choice.outlook_basis == "employer count":
+        label = "employer" if len(names) == 1 else "employers"
+        reason = (
+            f"The sample includes {posting_count(count)} and {len(names)} distinct named {label}."
+        )
+    return MarketBrief.model_validate(
+        {
+            **brief.model_dump(),
+            "summary": f"{opening} {detail}",
+            "outlook_reason": reason,
+            "run_notes": {
+                **notes,
+                "evidence_choice": choice.model_dump(),
+                "mode": notes.get("mode", "Agent run")
+                + " After validation failed, the model selected the focus and Python rendered the wording from verified figures.",
+            },
+        }
+    )
 
 
 def skill_label(name: str) -> str:
