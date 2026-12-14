@@ -1,4 +1,5 @@
 import json
+import os
 import secrets
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -7,28 +8,16 @@ from time import monotonic
 
 import httpx
 from dotenv import load_dotenv
-from flask import (
-    Flask,
-    Response,
-    abort,
-    redirect,
-    render_template,
-    request,
-    session,
-    url_for,
-)
+from flask import Flask, Response, abort, redirect, render_template, request, session, url_for
 from langchain_core.language_models import BaseChatModel
+from langchain_core.tools import BaseTool
 from langgraph.types import Command
 
 from .adzuna import jobs_tool
-from .examples import (
-    EXAMPLE_MODE,
-    SCENARIOS,
-    TEXAS_MARKETS,
-    ExampleDecisions,
-    recorded_tool,
-)
+from .examples import EXAMPLE_MODE, SCENARIOS, TEXAS_MARKETS, ExampleDecisions, recorded_tool
 from .graph import build_graph
+from .hosted import hosted_model
+from .listings import listings
 from .report import Brief, skill_label
 
 SAMPLES = Path(__file__).resolve().parents[1] / "samples" / "offline"
@@ -54,7 +43,8 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
     )
     runs: dict[str, Run] = {}
     registry_lock = Lock()
-    load_dotenv()
+    model, live_jobs, setup_error = services(model)
+    live = model is not None and live_jobs is not None
 
     app.add_template_filter(skill_label)
     saved = {
@@ -82,7 +72,9 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
             brief=brief,
             sample=sample,
             saved=saved,
-            live=model is not None,
+            live=live,
+            can_search=live_jobs is not None,
+            setup_error=setup_error,
             requests=SCENARIOS,
             markets=TEXAS_MARKETS,
             questions=pauses[0].value if pauses else [],
@@ -105,7 +97,13 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
 
     @app.get("/health")
     def health():
-        return {"status": "ok", "hosted_model_configured": model is not None}
+        return {
+            "status": "ok",
+            "hosted_model_configured": model is not None,
+            "adzuna_configured": live_jobs is not None,
+            "mode": "agent" if live else "listings" if live_jobs else "offline",
+            "setup_error": setup_error,
+        }
 
     @app.get("/")
     def home():
@@ -139,10 +137,12 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
                 "target": 5,
                 "mode": EXAMPLE_MODE,
             }
-        elif slug == "live" and model is not None:
+        elif slug == "live":
             prompt = request.form.get("request", "").strip()
             if not 3 <= len(prompt) <= 2000:
                 return render("Enter a request between 3 and 2,000 characters.", 400, fresh=True)
+            if not live:
+                return listings(live_jobs, prompt)
             graph = build_graph(model, live_jobs)
             inputs = {
                 "request": prompt,
@@ -221,9 +221,32 @@ def create_app(model: BaseChatModel | None = None) -> Flask:
             headers={"Content-Disposition": f'attachment; filename="marketwise-brief.{fmt}"'},
         )
 
-    if model is not None:
-        live_jobs = jobs_tool(httpx.Client())
+    @app.post("/listings")
+    def confirmed_search():
+        response = listings(live_jobs)
+        if response[1] == 200:
+            with registry_lock:
+                runs.pop(session.pop("run", None), None)
+        return response
+
     return app
+
+
+def services(
+    model: BaseChatModel | None,
+) -> tuple[BaseChatModel | None, BaseTool | None, str | None]:
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+    error = None
+    if model is None:
+        try:
+            model = hosted_model()
+        except (ValueError, httpx.InvalidURL):
+            error = "Check the remote model settings. Model analysis is unavailable."
+    has_jobs = all(os.getenv(k, "").strip() for k in ("ADZUNA_APP_ID", "ADZUNA_APP_KEY"))
+    if not has_jobs:
+        error = "Live search needs both Adzuna credentials."
+    tool = jobs_tool(httpx.Client(trust_env=False)) if has_jobs else None
+    return model, tool, error
 
 
 if __name__ == "__main__":
