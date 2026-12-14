@@ -43,6 +43,9 @@ def build(destination: Path) -> None:
     if "model-ambiguous" in saved:
         del saved["ambiguous"]
     (destination / ".nojekyll").touch()
+    copyfile(ROOT / "marketwise/templates/walkthrough.html", destination / "walkthrough.html")
+    for filename in ("walkthrough.mp4", "walkthrough.vtt"):
+        copyfile(ROOT / filename, destination / filename)
     (destination / "static").mkdir()
     for asset in ASSETS:
         copyfile(ROOT / "marketwise/static" / asset, destination / "static" / asset)
