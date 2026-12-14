@@ -79,7 +79,6 @@ class StartupTests(unittest.TestCase):
         elif stage == "Brief":
             msg["content"] = json.dumps(
                 {
-                    **args["facts"],
                     "summary": f"Employers advertise {self.title} roles in {self.city}. Review the salary sample.",
                     "hiring_outlook": "Competitive",
                     "outlook_reason": "The listings show hiring activity.",
