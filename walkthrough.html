@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Anshul Das walks through the Marketwise LangGraph workflow, its two pauses, a saved Adzuna tool call and the evidence behind a salary finding.">
+  <title>Marketwise walkthrough · Anshul Das</title>
+  <link rel="icon" href="static/mark.svg">
+  <style>
+    @font-face { font-family: Geist; src: url(static/geist.woff2) format("woff2"); font-display: swap; }
+    * { box-sizing: border-box; }
+    :root { color-scheme: dark; --accent: #ff4966; --dim: #b1b1bc; --line: #29292f; }
+    body { background: #070709; color: #f4f4f7; margin: auto; max-width: 1520px; padding: 0 5vw 36px; font: 16px/1.55 Geist, system-ui, sans-serif; }
+    header, nav, .brand, footer { display: flex; gap: 1.5rem; align-items: center; }
+    header, footer { justify-content: space-between; }
+    header { padding: 22px 0; border-bottom: 1px solid var(--line); }
+    a { color: inherit; text-decoration: none; }
+    .brand { gap: 10px; font-size: 21px; font-weight: 700; letter-spacing: -.05em; }
+    nav, footer { color: var(--dim); font-size: 14px; }
+    nav a, footer a { padding: 10px 0; }
+    a:hover, a:focus-visible, button:hover, button:focus-visible { color: var(--accent); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    h1 { margin: clamp(24px, 4vw, 55px) 0 6px; font-size: clamp(29px, 3.7vw, 55px); line-height: 1.08; letter-spacing: -.055em; font-weight: 600; }
+    h1 span { color: var(--accent); }
+    p { color: var(--dim); margin: 0; }
+    .byline { margin-bottom: 26px; font-size: 15px; }
+    .layout { display: grid; gap: clamp(20px, 3vw, 45px); grid-template-columns: minmax(0, 1fr) 255px; }
+    video { width: 100%; height: auto; display: block; border-radius: 13px; background: #000; box-shadow: 0 0 0 1px var(--line); }
+    h2 { margin: 0 0 12px; font-size: 18px; font-weight: 550; letter-spacing: -.025em; }
+    button { text-align: left; font: inherit; font-size: 15px; cursor: pointer; display: block; background: none; border: none; border-top: 1px solid var(--line); width: 100%; padding: 14px 0; color: #e5e5eb; }
+    time { color: var(--dim); display: inline-block; font: 13px ui-monospace, monospace; margin-right: 18px; }
+    [aria-current] time, button:hover time { color: var(--accent); }
+    [aria-current] { color: #fff; font-weight: 600; }
+    footer { margin-top: 25px; border-top: 1px solid var(--line); padding-top: 18px; }
+    footer a { white-space: nowrap; color: #fff; }
+    @media (max-width: 940px) {
+      .layout { grid-template-columns: 1fr; }
+      footer { flex-direction: column; align-items: flex-start; gap: 6px; }
+      nav { gap: 15px; }
+      header { gap: 6px; }
+      .brand { font-size: 18px; gap: 7px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html"><img width="28" src="static/mark.svg" alt="">Marketwise</a>
+    <nav aria-label="Project">
+      <a href="index.html">Replay</a>
+      <a href="https://github.com/AnshulDas007/Marketwise">GitHub ↗</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Inside the LangGraph workflow<span>.</span></h1>
+    <p class="byline">Anshul Das &nbsp;·&nbsp; 2 min 33 sec &nbsp;·&nbsp; English captions</p>
+    <div class="layout">
+      <video controls playsinline preload="metadata" width="1920" height="1080" aria-label="Marketwise project walkthrough" src="walkthrough.mp4">
+        <track kind="captions" label="English" srclang="en" src="walkthrough.vtt">
+        <a href="walkthrough.mp4">Download the video</a>
+      </video>
+      <section id="chapters" hidden>
+        <h2>Chapters</h2>
+        <button data-start="0"><time>00:00</time>The hiring request</button>
+        <button data-start="16.6"><time>00:17</time>Graph and state</button>
+        <button data-start="32.63"><time>00:33</time>Two human decisions</button>
+        <button data-start="62.33"><time>01:02</time>Model and tool calls</button>
+        <button data-start="89.27"><time>01:29</time>Retries and batches</button>
+        <button data-start="107.4"><time>01:47</time>Brief validation</button>
+        <button data-start="125.83"><time>02:06</time>Checking the evidence</button>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <p>The app demo runs offline. Both model tests used saved Adzuna listings.</p>
+    <a href="walkthrough.mp4" download>Download MP4 ↓</a>
+  </footer>
+  <script>
+    const video = document.querySelector("video");
+    const chapters = document.getElementById("chapters");
+    const buttons = [...chapters.querySelectorAll("button")];
+    function markChapter() {
+      const active = buttons.filter(button => Number(button.dataset.start) <= video.currentTime).pop();
+      for (const button of buttons) {
+        if (button === active) button.setAttribute("aria-current", "true");
+        else button.removeAttribute("aria-current");
+      }
+    }
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        video.currentTime = Number(button.dataset.start);
+        video.play().catch(() => video.focus());
+      });
+    }
+    video.addEventListener("timeupdate", markChapter);
+    chapters.hidden = false;
+    markChapter();
+  </script>
+</body>
+</html>
